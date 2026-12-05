@@ -828,3 +828,46 @@ body.sheet-open{overflow:hidden;touch-action:pan-y}
  #view-quest #questPanel .quest-route-facts,#view-quest #questPanel .quest-route-intro{order:6}
  #view-quest #questPanel .quest-faq{order:9}
 }
+
+/* Map selection uses the atlas palette, with one card per playable map. */
+.atlas-home-link{color:inherit;text-decoration:none;border-radius:6px;gap:8px}
+.atlas-home-arrow{color:var(--gold);font-size:1.45rem;line-height:1}
+.atlas-home-link:hover .atlas-home-arrow{color:#fff}
+.map-select-app{padding-bottom:env(safe-area-inset-bottom)}
+.map-select-app .top{padding-inline:max(18px,env(safe-area-inset-left)) max(18px,env(safe-area-inset-right))}
+.map-select-app .offline{display:block;max-width:none}
+.map-select-brand{color:var(--text);font-size:1rem;font-weight:900;letter-spacing:.13em}
+.map-select{max-width:880px;margin:0 auto;padding:clamp(24px,6vw,65px) max(16px,env(safe-area-inset-left)) 24px max(16px,env(safe-area-inset-right))}
+.map-select h1{font-size:clamp(1.8rem,5vw,2.85rem);letter-spacing:-.045em;margin:0 0 20px}
+.map-select-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.map-option{--option-accent:#e5b46d;display:block;overflow:hidden;border:1px solid #655840;border-radius:12px;background:#1c201c;color:#f6ead4;text-decoration:none}
+.map-option:hover,.map-option:focus-visible{border-color:var(--option-accent)}
+.map-option-die-rise{--option-accent:#90d7d0;background:#16231f;border-color:#41655d}
+.map-option-art{height:clamp(140px,23vw,220px);overflow:hidden;background:#142427}
+.map-option-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 45%}
+.map-option-die-rise .map-option-art img{object-position:center 30%}
+.map-option-body{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 17px;border-top:1px solid color-mix(in srgb,var(--option-accent) 45%,transparent)}
+.map-option-body .eyebrow,.map-option-arrow{color:var(--option-accent)}
+.map-option h2{font-size:clamp(1.55rem,4vw,2.2rem);letter-spacing:-.04em;line-height:1.1;margin:3px 0 4px}
+.map-option p{color:var(--muted);margin:0;font-size:.9rem}
+.map-option-arrow{display:grid;place-items:center;width:42px;height:42px;border:1px solid currentColor;border-radius:8px;font-size:1.2rem;flex:none}
+@media(max-width:570px){
+ .map-select-grid{grid-template-columns:1fr;gap:12px}
+ .map-option-art{height:clamp(106px,31vw,163px)}
+ .map-option-body{padding:10px 14px}
+}
+
+.map-select-app .brand-mark{letter-spacing:-.06em}
+body[data-atlas="die-rise"] #atlasTitle,body[data-atlas="die-rise"] #atlasEdition{white-space:nowrap}
+body[data-atlas="die-rise"] #atlasEdition{font-size:9px;letter-spacing:1.5px}
+@media(orientation:portrait) and (max-width:699px){
+ body[data-atlas="die-rise"] #interactiveMap:not(.map-expanded){padding-bottom:57px}
+ body[data-atlas="die-rise"] #interactiveMap:not(.map-expanded) .map-tools{
+  top:auto;right:6px;bottom:6px;display:flex;gap:3px
+ }
+ body[data-atlas="die-rise"] #interactiveMap:not(.map-expanded) .map-key-disclosure{left:6px;bottom:6px}
+ body[data-atlas="die-rise"] #interactiveMap:not(.map-expanded) .map-key-disclosure>summary{min-width:0;gap:6px;padding-inline:8px}
+ body[data-atlas="die-rise"] #interactiveMap:not(.map-expanded) .map-filter-scroll{max-height:min(48dvh,240px)}
+ body[data-atlas="die-rise"] #mapLabels .fixed-world-label{font-size:10px}
+ body[data-atlas="die-rise"] #mapLabels .map-corner-label .fixed-world-label{font-size:8px}
+}

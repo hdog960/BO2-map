@@ -6,8 +6,17 @@
 (function(){
  const frame=document.getElementById("app"),result=document.getElementById("result");
  const check=(ok,why)=>{if(!ok)throw new Error(why);};
+ const follow=selector=>new Promise((resolve,reject)=>{
+  const link=frame.contentDocument.querySelector(selector);
+  if(!link){reject(new Error("Missing navigation link "+selector));return;}
+  frame.addEventListener("load",resolve,{once:true});
+  link.click();
+ });
  frame.addEventListener("load",async()=>{
   try{
+   check(frame.contentDocument.querySelector("#mapSelectTitle")?.textContent==="Select a map","map selection is the home screen");
+   check(frame.contentDocument.querySelectorAll(".map-option").length===2,"both maps are selectable");
+   await follow(".map-option-tranzit");
    const doc=frame.contentDocument,win=frame.contentWindow;
    check(!!doc,"iframe same origin");
    const click=selector=>{const el=doc.querySelector(selector);check(el,"Missing "+selector);el.dispatchEvent(new win.MouseEvent("click",{bubbles:true}));};
@@ -338,8 +347,57 @@
    check(doc.querySelector("#auxSheet").hidden,"Escape closes secondary search");
    check(!doc.body.classList.contains("sheet-open"),"sheet close restores background scrolling");
    check(JSON.parse(win.localStorage.getItem("tranzit-atlas-save-v1")).parts["jet:1"]===true,"secondary navigation preserves checklist progress");
+   const existingSave=win.localStorage.getItem("tranzit-atlas-save-v1");
+   await follow(".atlas-home-link");
+   await follow(".map-option-die-rise");
+   const die=frame.contentDocument,dieWin=frame.contentWindow;
+   const clickDie=selector=>{
+    const element=die.querySelector(selector);
+    check(element,"Missing Die Rise control "+selector);
+    element.dispatchEvent(new dieWin.MouseEvent("click",{bubbles:true}));
+   };
+   check(die.title.includes("Die Rise"),"Die Rise title is loaded through the selector");
+   check(die.querySelector("#view-map").classList.contains("active"),"new Die Rise save opens the map");
+   check(die.querySelector("#mapWorld image").getAttribute("href")==="./die-rise-art.svg","Die Rise uses its own map artwork");
+   check(die.querySelectorAll("#mapPins [data-zone]").length===9,"all Die Rise site pins render");
+   check(die.querySelectorAll("nav.bottom-nav button").length===3,"Die Rise uses the same tabs");
+   const dieKey=[...die.querySelectorAll("#mapLegend [data-map-key]")].map(button=>button.dataset.mapKey);
+   for(const kind of ["perk","part","bench","paid","box","lift","route","power","punch","symbol","mahjong"])
+    check(dieKey.includes(kind),"Die Rise map key includes "+kind);
+   check(!dieKey.includes("turbine"),"Die Rise excludes TranZit Turbine doors");
+   clickDie("#mapKeyDisclosure summary");
+   clickDie('[data-map-key="mahjong"]');
+   clickDie('#mapPins [data-group="roof|mahjong"]');
+   check(die.querySelector("#mapContext").textContent.includes("North tower post"),"Mahjong markers open their candidate sites");
+   clickDie('nav [data-view="quest"]');
+   check(die.querySelector("#questName").textContent.includes("HIGH MAINTENANCE"),"High Maintenance heading");
+   check(die.querySelectorAll("#questPanel [data-quest-step]").length===11,"Maxis route has full instructions");
+   check(die.querySelector("#questPanel").textContent.includes("Krauss Refibrillator"),"Maxis explains the upgraded Ballistic Knife");
+   clickDie("#questPanel [data-quest-done]");
+   clickDie('[data-side="richtofen"]');
+   check(die.querySelectorAll("#questPanel [data-quest-step]").length===8,"Richtofen route has full instructions");
+   check(die.querySelector("#questPanel").textContent.includes("Spin both orbs"),"Richtofen route explains the Sliquifier step");
+   check(die.querySelector(".quest-progress").textContent.includes("0/8"),"Die Rise routes keep independent progress");
+   clickDie("#questPanel [data-craft-view=sliquifier]");
+   check(die.querySelector("#view-craft").classList.contains("active"),"quest jumps to the matching craftable");
+   check(die.querySelectorAll("#craftPanel [data-craft-select]").length===3,"all three Die Rise builds render");
+   clickDie('#craftPanel [data-part="sliquifier:0"]');
+   clickDie('#craftPanel [data-craft-locate="sliquifier:0"]');
+   check(die.querySelector("#mapContext").textContent.includes("Mannequin foot"),"craft part opens the correct map area");
+   const ownSave=JSON.parse(dieWin.localStorage.getItem("die-rise-atlas-save-v1"));
+   check(ownSave.parts["sliquifier:0"]&&ownSave.done["maxis:0"],"Die Rise progress persists to its own key");
+   check(dieWin.localStorage.getItem("tranzit-atlas-save-v1")===existingSave,"Die Rise leaves the complete TranZit save unchanged");
+   await new Promise(resolve=>{
+    frame.addEventListener("load",resolve,{once:true});
+    dieWin.location.reload();
+   });
+   check(frame.contentDocument.querySelector("#mapContext").textContent.includes("Collected"),"Die Rise restores selected part and progress on reload");
+   await follow(".atlas-home-link");
+   check(frame.contentDocument.querySelector("#mapSelectTitle"),"map selection opens even with saved map progress");
+   await follow(".map-option-tranzit");
+   check(frame.contentDocument.querySelector("#questPanel").textContent.includes("1/8"),"TranZit walkthrough progress survives switching maps");
    result.textContent="TRANZIT_MAP_PASS";
   }catch(error){result.textContent="UI_FAIL: "+String(error&&error.message||error);document.body.setAttribute("data-failed","1");}
- });
+ },{once:true});
 })();
 </script></body></html>

@@ -49,7 +49,7 @@ test('all five detailed floor plan groups remain available',()=>{
  for(const z of ['depot','diner','farm','power','town']){assert.ok(D.plans[z]);assert.ok(D.plans[z].floors.length>0);}
 });
 test('JavaScript files are syntactically valid',()=>{
- for(const p of ['app.js','data.js','diagnostics.js','sw.js'])assert.doesNotThrow(()=>new vm.Script(read(p),{filename:p}),p);
+ for(const p of ['app.js','data.js','die-rise-data.js','diagnostics.js','offline.js','sw.js'])assert.doesNotThrow(()=>new vm.Script(read(p),{filename:p}),p);
 });
 test('PWA resources referenced by service worker exist',()=>{
  const sw=read('sw.js');const m=sw.match(/const ASSETS=\[([^\]]+)\]/);assert.ok(m,'ASSETS precache array');
@@ -59,13 +59,13 @@ test('PWA manifest launches from project relative URL',()=>{
  const m=JSON.parse(read('manifest.webmanifest'));assert.equal(m.start_url,'./');assert.equal(m.scope,'./');assert.equal(m.display,'standalone');
 });
 test('top navigation matches actual view elements',()=>{
- const html=read('index.html');
+ const html=read('atlas.html');
  for(const view of ['map','quest','craft']){assert.ok(html.includes('id="view-'+view+'"'));assert.ok(html.includes('data-view="'+view+'"'));}
  for(const view of ['zones','atlas','crew'])assert.ok(html.includes('id="view-'+view+'"'));
  assert.equal((html.match(/data-view="/g)||[]).length,3);assert.match(html,/id="auxSheet"/);
 });
 test('all script resources are local to the repository',()=>{
- const html=read('index.html');
+ const html=read('atlas.html');
  assert.ok(html.includes('src="./data.js"'));assert.ok(html.includes('src="./app.js"'));
  assert.doesNotMatch(html,/<script[^>]*src="https?:/);
 });
@@ -75,7 +75,7 @@ test('data references include original-era quest / door evidence',()=>{
 });
 
 test('world map uses the supplied-reference geometry and separate art layer',()=>{
- const html=read('index.html');
+ const html=read('atlas.html');
  assert.match(html,/id="worldMap" viewBox="0 0 720 580"/);
  assert.match(html,/href="\.\/world-art\.svg"/);
  const art=read('world-art.svg');
@@ -103,7 +103,7 @@ test('reference zones match the uploaded image geography',()=>{
  for(const z of D.zones){assert.ok(z.x>=0&&z.x<=720,z.id);assert.ok(z.y>=0&&z.y<=580,z.id);}
 });
 test('map category badges are tethered to known sites, never arbitrary item coordinates',()=>{
- const app=read('app.js'),html=read('index.html');
+ const app=read('app.js'),html=read('atlas.html');
  assert.match(app,/function calloutSpot\(/);
  assert.match(app,/const leader=svgEl\("line"/);
  assert.match(app,/data-group/);
@@ -111,7 +111,7 @@ test('map category badges are tethered to known sites, never arbitrary item coor
  assert.match(html,/not exact indoor positions/);
 });
 test('world atlas exposes a visible icon key and separate Easter Egg tab',()=>{
- const html=read('index.html');
+ const html=read('atlas.html');
  for(const view of ['map','quest','craft'])assert.ok(html.includes('data-view="'+view+'"'),view);
  for(const view of ['atlas','zones','crew'])assert.ok(html.includes('id="view-'+view+'"'),view);
  assert.match(html,/id="crewAccess"/);assert.match(html,/id="closeSheet"/);
@@ -152,7 +152,7 @@ test('tap information and category key are directly wired to map markers',()=>{
 });
 
 test('zoom scales the terrain only and not the icon/text overlays',()=>{
- const app=read('app.js'),css=read('styles.css'),html=read('index.html');
+ const app=read('app.js'),css=read('styles.css'),html=read('atlas.html');
  assert.match(html,/<g id="mapWorld">/);
  assert.match(html,/<g id="mapLabels">/);
  assert.match(app,/function positionMapOverlays\(/);
@@ -176,7 +176,7 @@ test('pinch and drag use bounded camera-space deltas and retain desktop fallback
  assert.match(app,/wheel",e=>/);
 });
 test('Map Diagnostics is accessible through Help and remains offline precached',()=>{
- const html=read('index.html'),sw=read('sw.js'),js=read('diagnostics.js');
+ const html=read('atlas.html'),sw=read('sw.js'),js=read('diagnostics.js');
  for(const id of ['openMapScan','mapScanPanel','startMapScan','stopMapScan','copyMapScan','mapScanReport'])
   assert.ok(html.includes('id="'+id+'"'),id);
  assert.match(html,/src="\.\/diagnostics\.js"/);
@@ -218,7 +218,7 @@ test('initial map allows panning and reports blocked camera input separately',()
 });
 
 test('M16 map-fit: root SVG, camera math and reset preserve entire world',()=>{
- const html=read('index.html'),app=read('app.js'),css=read('styles.css');
+ const html=read('atlas.html'),app=read('app.js'),css=read('styles.css');
  assert.match(html,/preserveAspectRatio="xMidYMid meet"/);
  assert.doesNotMatch(html,/preserveAspectRatio="xMidYMid slice"/);
  assert.match(app,/Math\.min\(width\/MAP_W,height\/MAP_H\)/);
@@ -271,7 +271,7 @@ test('M16.4 nine build identities, source part references and benches remain sta
  }
 });
 test('M16.4 craft UI keeps original room guidance, alternate sites, movable bus limits',()=>{
- const app=read('app.js'),html=read('index.html'),css=read('styles.css');
+ const app=read('app.js'),html=read('atlas.html'),css=read('styles.css');
  for(const k of ['craftCatalog(chosen,i)','craftLocations(chosen,i)','craftLocationLabel(chosen,i)','data-craft-locate','data-craft-bench','data-part','craft-part-progress','aria-valuenow','craft-room','craft-alternates','craft-accuracy'])assert.ok(app.includes(k),k);
  assert.match(app,/mobileInstall=bench&&!build\.benchItemId/);
  assert.match(app,/One possible spawn/);
@@ -280,7 +280,7 @@ test('M16.4 craft UI keeps original room guidance, alternate sites, movable bus 
  assert.match(css,/@media\(orientation:landscape\) and \(max-height:470px\)/);
 });
 test('M16.4 original saves, diagnostics, offline, quests and controls stay present',()=>{
- const html=read('index.html'),app=read('app.js'),sw=read('sw.js');
+ const html=read('atlas.html'),app=read('app.js'),sw=read('sw.js');
  assert.equal(D.quests.maxis.length,6);
  assert.equal(D.quests.richtofen.length,8);
  assert.match(app,/tranzit-atlas-save-v1/);

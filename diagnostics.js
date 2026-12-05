@@ -90,7 +90,7 @@ function stop(){
  const ua=navigator.userAgent||"Unavailable";
  const display=window.visualViewport;
  const lines=[
-  "TRANZIT MAP PERFORMANCE SCAN v2",
+  document.body.dataset.atlas==="die-rise"?"DIE RISE MAP PERFORMANCE SCAN v2":"TRANZIT MAP PERFORMANCE SCAN v2",
   "Captured: "+new Date().toISOString(),
   "Duration: "+round(elapsed/1000,2)+" s (target 15 s)",
   "Result: "+(scan.moves<5?"INSUFFICIENT MOVEMENT — run again while dragging and pinching":"TOUCH ACTIVITY CAPTURED"),
