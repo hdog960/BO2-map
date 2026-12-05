@@ -18,9 +18,17 @@
  updateStatus();
 
  if ("serviceWorker" in navigator && location.protocol === "https:") {
-  navigator.serviceWorker.register("./sw.js")
-   .then(() => navigator.serviceWorker.ready)
-   .then(() => { ready = true; updateStatus(); })
-   .catch(() => { failed = true; updateStatus(); });
+  const worker = navigator.serviceWorker;
+  async function checkCache() {
+   // A previous TranZit-only worker may still be active during the upgrade.
+   ready = Boolean(await caches.match("./die-rise-data.js"));
+   updateStatus();
+  }
+  function showFailure() {
+   failed = true;
+   updateStatus();
+  }
+  worker.addEventListener("controllerchange", () => checkCache().catch(showFailure));
+  worker.register("./sw.js").then(() => worker.ready).then(checkCache).catch(showFailure);
  }
 })();

@@ -871,3 +871,7 @@ body[data-atlas="die-rise"] #atlasEdition{font-size:9px;letter-spacing:1.5px}
  body[data-atlas="die-rise"] #mapLabels .fixed-world-label{font-size:10px}
  body[data-atlas="die-rise"] #mapLabels .map-corner-label .fixed-world-label{font-size:8px}
 }
+
+@media(orientation:portrait) and (max-width:350px){
+ body[data-atlas="die-rise"] #interactiveMap:not(.map-expanded) .map-key-disclosure>summary{font-size:11px;letter-spacing:.25px}
+}
