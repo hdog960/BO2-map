@@ -311,7 +311,7 @@ try {
     fail("Die Rise quest data was unavailable offline");
   await rpc("Network.emulateNetworkConditions",{offline:false,latency:0,downloadThroughput:0,uploadThroughput:0});
   console.log("DIE_RISE_OFFLINE_PASS from map selection on first Die Rise visit");
-  console.log("M16_5A_REAL_CHROMIUM_OFFLINE_PASS controller="+offlineState.controller+" sibling cache intact; v15 retired; v16 precached; catalog="+offlineState.items);
+  console.log("M16_5A_REAL_CHROMIUM_OFFLINE_PASS controller="+offlineState.controller+" sibling cache intact; v15 retired; current cache precached; catalog="+offlineState.items);
   await fsp.writeFile(path.join(output,"baseline-layout.json"),JSON.stringify({
     baselineCommit:"80cdb6db12efb38edb41a3d43adbfec52ac5a99a",
     candidateCommit:process.env.ATLAS_CANDIDATE_SHA||process.env.GITHUB_SHA||"local PR branch",

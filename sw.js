@@ -1,13 +1,14 @@
-const CACHE='tranzit-atlas-v16';
+const CACHE='tranzit-atlas-v17';
 // Cache Storage is shared by all GitHub Pages projects on this origin.
 const OWNED_CACHE_PREFIX='tranzit-atlas-';
 const ASSETS=[
- './','./index.html','./atlas.html','./styles.css','./app.js','./offline.js','./diagnostics.js',
+ './','./index.html','./atlas.html','./styles.css?v=17','./app.js?v=17','./offline.js?v=17','./diagnostics.js',
  './data.js','./die-rise-data.js','./manifest.webmanifest','./icon.svg','./apple-touch-icon.png',
  './world-art.svg','./die-rise-art.svg'
 ];
 self.addEventListener('install',event=>{
- event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()));
+ const freshAssets=ASSETS.map(asset=>new Request(new URL(asset,self.registration.scope),{cache:'reload'}));
+ event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(freshAssets)).then(()=>self.skipWaiting()));
 });
 self.addEventListener('activate',event=>{
  event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith(OWNED_CACHE_PREFIX)&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));
@@ -24,7 +25,7 @@ self.addEventListener('fetch',event=>{
  event.respondWith((async()=>{
   const cache=await caches.open(CACHE);
   try{
-   const response=await fetch(event.request);
+   const response=await fetch(event.request,{cache:'no-cache'});
    if(response.ok){
     const copy=response.clone();
     event.waitUntil(cache.put(cacheKey,copy));
