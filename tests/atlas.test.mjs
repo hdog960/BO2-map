@@ -66,7 +66,7 @@ test('top navigation matches actual view elements',()=>{
 });
 test('all script resources are local to the repository',()=>{
  const html=read('atlas.html');
- assert.ok(html.includes('src="./data.js"'));assert.ok(html.includes('src="./app.js"'));
+ assert.ok(html.includes('src="./data.js"'));assert.ok(html.match(/src="\.\/app\.js\?v=17"/));
  assert.doesNotMatch(html,/<script[^>]*src="https?:/);
 });
 test('data references include original-era quest / door evidence',()=>{

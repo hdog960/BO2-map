@@ -20,8 +20,8 @@
  if ("serviceWorker" in navigator && location.protocol === "https:") {
   const worker = navigator.serviceWorker;
   async function checkCache() {
-   // A previous TranZit-only worker may still be active during the upgrade.
-   ready = Boolean(await caches.match("./die-rise-data.js"));
+   // The prior worker may still control the page while the new cache fills.
+   ready = Boolean(await caches.match("./app.js?v=17"));
    updateStatus();
   }
   function showFailure() {
