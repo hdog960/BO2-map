@@ -1,10 +1,14 @@
-# TranZit Field Atlas
+# Black Ops II Zombies Field Atlas
 
-An independent, unofficial **Black Ops II TranZit** interactive atlas for **four-player Tower of Babble** runs on iPhone.
+An unofficial, offline-friendly companion for **TranZit** and **Die Rise**. The home screen lets you choose a map. Each atlas has Map, Easter Egg, and Craftables tabs, and the header arrow returns to map selection.
 
 **Open app:** https://hdog960.github.io/BO2-map/
 
-## Features
+- **TranZit** includes the existing bus-route atlas, Tower of Babble walkthrough, and nine craftables. The world key covers perks, parts, workbenches, paid doors, Turbine doors, and Mystery Box. Find contains additional reference entries. The map opens at full-world fit.
+- **Die Rise** includes a schematic of the three buildings, with callouts for elevators and keys, jumps and drops, power, Pack-a-Punch, quest symbols, and Mahjong tiles alongside the shared marker categories. High Maintenance covers both four-player routes on Original difficulty. Craftables tracks Trample Steam, Sliquifier, and NAV Table. [Die Rise walkthrough](https://www.codzombiesguides.com/main-quests/black-ops-2/die-rise)
+- The installed app opens the same selector. After an online load, both atlases are cached for offline use. Progress and crew assignments are saved separately for each map. The original TranZit save key still works.
+
+## TranZit features
 - Original SVG overview: five bus stops, landmarks, route, touch pan/pinch and category filters.
 - Perks, wall guns, Mystery Box spots, parts, benches, doors and prices/requirements.
 - Conceptual interior diagrams for Bus Depot, Diner, Farm, Power Station and Town.
@@ -35,9 +39,9 @@ Following the audit, **arbitrary on-map item point slots were removed**. Color b
 
 **100% physical XY certainty requires actual game imagery and measured floorplan registration.** Neither the submitted image nor current guides alone prove each object's precise map point.
 
-## Interactive map-first interface
+## TranZit map-first interface history
 
-The home screen is the geographically referenced **TranZit map**. Every major area has tappable icons with an **always-visible key** for perks, wall buys, doors (paid/Turbine/special), parts, benches, boxes, secrets and Easter egg locations. Tapping a marker opens information on the map; the **+N** site markers reveal the other items associated with each location. Icons describe site/room areas, not unverified exact pickup coordinates.
+The map tab is the geographically referenced **TranZit map**. Open **Key & Filters** to see perks, parts, workbenches, paid doors, Turbine doors and Mystery Box. Find covers wall buys, special access and secrets, and the Easter Egg tab covers quest locations. Tapping a marker opens information on the map; the **+N** site markers reveal the other items associated with each location. Icons describe site/room areas, not unverified exact pickup coordinates.
 
 The bottom navigation provides a **separate EASTER EGG tab** with the complete Maxis/Richtofen checklists and four-player assignments. The walkthrough's **Show location** buttons return to a marked site on the map. Search, site floor diagrams and buildable checklists are supporting views.
 
@@ -45,7 +49,7 @@ The map supports touch pan/pinch zoom, a Full map view and local part/door track
 
 ## iPhone map interaction update
 
-Map panning now uses native iPhone touch events rather than pointer capture. The map opens at a useful exploration zoom (1.7×); dragging follows your finger, pinch-zooming changes map scale, and item icons and location names remain the same on-screen size. The ↺ control fits the full map, which naturally has little room to pan until you zoom in again.
+Map panning now uses native iPhone touch events rather than pointer capture. The map opens at full-world fit. After zooming in, dragging follows your finger, pinch-zooming changes map scale, and item icons and location names remain the same on-screen size. The ↺ control fits the full map, which naturally has little room to pan until you zoom in again.
 
 **Please test in the Home Screen app**, not only in a desktop browser. The 2026-11-16 scan showed ~59 Hz frame pacing even though dragging still felt stuck. The new diagnostic report (v2) includes native touch events processed, camera moves accepted, moves blocked by the map boundary, and camera rendering counts. See ROADMAP.md M13 for details.
 

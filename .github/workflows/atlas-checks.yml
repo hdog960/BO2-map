@@ -18,12 +18,14 @@ jobs:
       - name: Check source syntax
         run: |
           node --check data.js
+          node --check die-rise-data.js
+          node --check offline.js
           node --check app.js
           node --check sw.js
       - name: Run source and PWA regression tests
         run: node --test tests/*.test.mjs
       - name: Parse SVG world geometry as XML
-        run: python -c 'import xml.etree.ElementTree as ET; ET.parse("world-art.svg")'
+        run: python -c 'import xml.etree.ElementTree as ET; ET.parse("world-art.svg"); ET.parse("die-rise-art.svg")'
       - name: Test complete app flows in real headless Chrome
         shell: bash
         run: |
@@ -40,8 +42,8 @@ jobs:
             exit 1
           fi
           echo "Browser UI flows passed"
-          "$CHROME" --headless=new --no-sandbox --disable-dev-shm-usage --disable-gpu --no-first-run --hide-scrollbars --user-data-dir="$(mktemp -d)" --virtual-time-budget=1500 --window-size=390,844 --screenshot=/tmp/tranzit-portrait.png http://127.0.0.1:8765/ >/dev/null 2>/dev/null
-          "$CHROME" --headless=new --no-sandbox --disable-dev-shm-usage --disable-gpu --no-first-run --hide-scrollbars --user-data-dir="$(mktemp -d)" --virtual-time-budget=1500 --window-size=844,390 --screenshot=/tmp/tranzit-landscape.png http://127.0.0.1:8765/ >/dev/null 2>/dev/null
+          "$CHROME" --headless=new --no-sandbox --disable-dev-shm-usage --disable-gpu --no-first-run --hide-scrollbars --user-data-dir="$(mktemp -d)" --virtual-time-budget=1500 --window-size=390,844 --screenshot=/tmp/tranzit-portrait.png http://127.0.0.1:8765/atlas.html >/dev/null 2>/dev/null
+          "$CHROME" --headless=new --no-sandbox --disable-dev-shm-usage --disable-gpu --no-first-run --hide-scrollbars --user-data-dir="$(mktemp -d)" --virtual-time-budget=1500 --window-size=844,390 --screenshot=/tmp/tranzit-landscape.png http://127.0.0.1:8765/atlas.html >/dev/null 2>/dev/null
       - name: Save viewport evidence
         uses: actions/upload-artifact@v4
         with:

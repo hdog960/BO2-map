@@ -10,7 +10,7 @@ const sizes=[[390,844],[440,956],[667,375],[844,390],[932,430]];
 const extraViews=["quest","craft"]; const extraSheets=["atlas","zones","crew"];
 const output=process.env.BASELINE_OUTPUT || "m16-foundation-evidence";
 const chrome=process.env.CHROME_BIN || "chromium";
-const url=process.env.BASELINE_URL || "http://127.0.0.1:8765/";
+const url=process.env.BASELINE_URL || "http://127.0.0.1:8765/atlas.html";
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const fail=message=>{throw new Error(message);};
 let browser=null, socket=null;
@@ -272,9 +272,9 @@ try {
   // M16.5A: genuine Chromium SW upgrade/offline witness on a secure local origin.
   // This executes after all 53 previously accepted source-specific screenshots.
   // CacheStorage is shared by sibling GitHub Pages apps: seed one unrelated cache
-  // plus the previous TranZit v13 cache before installing the v14 worker.
+  // plus the previous TranZit v15 cache before installing the current worker.
   await rpc("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:1,mobile:true,screenWidth:390,screenHeight:844});
-  const upgrade=await evaluate(rpc,'(async()=>{const sibling=await caches.open("mythwrought-offline-sentinel");await sibling.put("./sibling-safety-proof",new Response("untouched sibling bytes"));const legacy=await caches.open("tranzit-atlas-v14");await legacy.put("./old-tranzit",new Response("old v14"));const reg=await navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"});await navigator.serviceWorker.ready;let keys=await caches.keys();for(let attempt=0;attempt<50&&keys.includes("tranzit-atlas-v14");attempt++){await new Promise(resolve=>setTimeout(resolve,100));keys=await caches.keys()}const saved=await caches.match("./sibling-safety-proof");const old=keys.includes("tranzit-atlas-v14");const icon=await caches.match("./apple-touch-icon.png");return {active:!!reg.active,keys,siblingContent:await saved?.text(),oldOwnedRetained:old,iconCached:!!icon}})()');
+  const upgrade=await evaluate(rpc,'(async()=>{const sibling=await caches.open("mythwrought-offline-sentinel");await sibling.put("./sibling-safety-proof",new Response("untouched sibling bytes"));const legacy=await caches.open("tranzit-atlas-v15");await legacy.put("./old-tranzit",new Response("old v15"));const reg=await navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"});await navigator.serviceWorker.ready;let keys=await caches.keys();for(let attempt=0;attempt<50&&keys.includes("tranzit-atlas-v15");attempt++){await new Promise(resolve=>setTimeout(resolve,100));keys=await caches.keys()}const saved=await caches.match("./sibling-safety-proof");const old=keys.includes("tranzit-atlas-v15");const icon=await caches.match("./apple-touch-icon.png");return {active:!!reg.active,keys,siblingContent:await saved?.text(),oldOwnedRetained:old,iconCached:!!icon}})()');
   if(!upgrade.active||upgrade.siblingContent!=="untouched sibling bytes"||upgrade.oldOwnedRetained||!upgrade.iconCached)
    fail("Real Chromium SW activation must retire old TranZit cache, precache PNG and preserve sibling: "+JSON.stringify(upgrade));
   await rpc("Page.reload",{ignoreCache:false});
@@ -292,8 +292,26 @@ try {
   if(!offlineState.controller||offlineState.sites!==10||offlineState.items!==130||!offlineState.mapActive||offlineState.siblingContent!=="untouched sibling bytes"||!offlineState.iconCached)
    fail("Genuine offline Chromium reload after cache upgrade did not preserve app and sibling PWA: "+JSON.stringify(offlineState));
   evidence.push({requested:{width:390,height:844},releaseSafety:"genuine-offline-upgrade",measured:{upgrade,controlled,offlineState,viewport:loadedOffline.viewport},screenshot:await capture(rpc,390,844,"offline-upgrade")});
+  await evaluate(rpc,'document.querySelector(".atlas-home-link").click()');
+  for(let attempt=0;attempt<50;attempt++){
+    if(await evaluate(rpc,'!!document.querySelector(".map-option-die-rise")'))break;
+    await sleep(100);
+  }
+  await evaluate(rpc,'document.querySelector(".map-option-die-rise").click()');
+  let dieRiseOffline;
+  for(let attempt=0;attempt<50;attempt++){
+    dieRiseOffline=await evaluate(rpc,'({ready:document.readyState==="complete",online:navigator.onLine,dieRise:document.title.startsWith("Die Rise"),sites:document.querySelectorAll("#mapPins [data-zone]").length,builds:window.DIE_RISE_DATA?.builds.length,art:document.querySelector("#mapWorld image")?.getAttribute("href")})');
+    if(dieRiseOffline.ready&&dieRiseOffline.dieRise&&dieRiseOffline.sites===9)break;
+    await sleep(100);
+  }
+  if(dieRiseOffline.online||!dieRiseOffline.dieRise||dieRiseOffline.sites!==9||dieRiseOffline.builds!==3||dieRiseOffline.art!=="./die-rise-art.svg")
+    fail("Map selector or Die Rise did not load offline before Die Rise had been visited: "+JSON.stringify(dieRiseOffline));
+  await evaluate(rpc,'document.querySelector("nav [data-view=quest]").click()');
+  if(!(await evaluate(rpc,'document.querySelector("#questPanel").textContent.includes("Trample Steam")')))
+    fail("Die Rise quest data was unavailable offline");
   await rpc("Network.emulateNetworkConditions",{offline:false,latency:0,downloadThroughput:0,uploadThroughput:0});
-  console.log("M16_5A_REAL_CHROMIUM_OFFLINE_PASS controller="+offlineState.controller+" sibling cache intact; v14 retired; v15 precached; catalog="+offlineState.items);
+  console.log("DIE_RISE_OFFLINE_PASS from map selection on first Die Rise visit");
+  console.log("M16_5A_REAL_CHROMIUM_OFFLINE_PASS controller="+offlineState.controller+" sibling cache intact; v15 retired; v16 precached; catalog="+offlineState.items);
   await fsp.writeFile(path.join(output,"baseline-layout.json"),JSON.stringify({
     baselineCommit:"80cdb6db12efb38edb41a3d43adbfec52ac5a99a",
     candidateCommit:process.env.ATLAS_CANDIDATE_SHA||process.env.GITHUB_SHA||"local PR branch",

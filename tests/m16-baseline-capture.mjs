@@ -10,7 +10,7 @@ const sizes=[[390,844],[440,956],[667,375],[844,390],[932,430]];
 const extraViews=["quest","atlas","craft","zones","crew"];
 const output=process.env.BASELINE_OUTPUT || "m16-baseline-evidence";
 const chrome=process.env.CHROME_BIN || "chromium";
-const url=process.env.BASELINE_URL || "http://127.0.0.1:8765/";
+const url=process.env.BASELINE_URL || "http://127.0.0.1:8765/atlas.html";
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const fail=message=>{throw new Error(message);};
 let browser=null, socket=null;

@@ -58,7 +58,7 @@ test("NAV Table source candidates include alternative zones",()=>{
  }
 });
 test("map and craft UI link specific parts to one shared saved checklist",()=>{
- const app=read("app.js"),html=read("index.html");
+ const app=read("app.js"),html=read("atlas.html");
  for(const term of ["function renderCraftPanel","function renderCraftMapStrip","function buildMarkersAtSite","data-craft-map","data-craft-locate","data-craft-bench","data-part","craftFocus"])
   assert.ok(app.includes(term),term);
  assert.match(html,/id="view-craft"/);

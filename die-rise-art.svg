@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="580" viewBox="0 0 720 580" role="img" aria-labelledby="title description">
+  <title id="title">Die Rise route schematic</title>
+  <desc id="description">Three column diagrams show the spawn, inverted and power buildings. Solid teal paths represent elevator travel. Dashed gold arrows represent one-way connections. Levels and distances are schematic.</desc>
+  <defs>
+    <linearGradient id="background" x2="1" y2="1">
+      <stop stop-color="#203239"/>
+      <stop offset=".56" stop-color="#121f26"/>
+      <stop offset="1" stop-color="#0c161d"/>
+    </linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0v24" fill="none" stroke="#89b2b4" opacity=".14"/>
+    </pattern>
+    <pattern id="damage" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M0 10 10 0" fill="none" stroke="#a57e6a" opacity=".22"/>
+    </pattern>
+    <marker id="jump" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="m1 1 8 4-8 4z" fill="#dda26e"/>
+    </marker>
+  </defs>
+
+  <rect width="720" height="580" fill="url(#background)"/>
+  <rect width="720" height="580" fill="url(#grid)"/>
+
+  <!-- Each building uses discrete floor groups. The blocks are diagram elements. -->
+  <g fill="#172b35" stroke="#58737b" stroke-width="2">
+    <rect x="46" y="40" width="172" height="487" rx="10"/>
+    <rect x="270" y="193" width="170" height="278" rx="10" fill="#2f2b2d" stroke="#7e655b"/>
+    <rect x="470" y="40" width="170" height="467" rx="10"/>
+  </g>
+  <g stroke-width="1.5">
+    <g fill="#243e47" stroke="#566f76">
+      <rect x="56" y="51" width="152" height="95" rx="5"/>
+      <rect x="56" y="177" width="152" height="98" rx="5"/>
+      <rect x="56" y="302" width="152" height="97" rx="5"/>
+      <rect x="56" y="427" width="152" height="91" rx="5"/>
+    </g>
+    <g fill="#403535" stroke="#8c6d60">
+      <rect x="280" y="204" width="150" height="98" rx="5"/>
+      <rect x="280" y="350" width="150" height="111" rx="5"/>
+    </g>
+    <g fill="#23413e" stroke="#65847a">
+      <rect x="480" y="51" width="150" height="98" rx="5"/>
+      <rect x="480" y="220" width="150" height="106" rx="5"/>
+      <rect x="480" y="386" width="150" height="111" rx="5"/>
+    </g>
+  </g>
+  <path d="M281 204h148v22H281zM281 440h148v20H281z" fill="url(#damage)"/>
+
+  <!-- Wayfinding strokes run between groups instead of outlining game geometry. -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#67afac" stroke-width="4" opacity=".77">
+      <path d="M96 111v132h20m-20 0v123h20"/>
+      <path d="M604 116v344h-36m36-168h-36m36-176h-36"/>
+    </g>
+    <g stroke="#dda26e" stroke-width="3" stroke-dasharray="6 7" marker-end="url(#jump)">
+      <path d="M478 92H226"/>
+      <path d="M77 143v324"/>
+      <path d="M208 362h25q16 0 16-16v-66h29"/>
+      <path d="M379 300v47"/>
+      <path d="M428 408h21q11 0 11-11v-59h48"/>
+      <path d="M207 493h235q19 0 19-16v-92q0-24 21-24h62v-34"/>
+    </g>
+  </g>
+  <g font-family="system-ui,sans-serif" font-size="9" font-weight="750" letter-spacing="1.15" fill="#bdd0d0" opacity=".72">
+    <text x="46" y="29">SPAWN BUILDING</text>
+    <text x="270" y="182">INVERTED BUILDING</text>
+    <text x="470" y="29">POWER BUILDING</text>
+  </g>
+  <g font-family="system-ui,sans-serif" font-size="9" font-weight="650" letter-spacing=".6">
+    <path d="M49 554h20" stroke="#67afac" stroke-width="3"/>
+    <text x="75" y="557" fill="#bddad7">PASSENGER SHAFTS</text>
+    <path d="M187 554h20" stroke="#dda26e" stroke-width="3" stroke-dasharray="4 3"/>
+    <text x="213" y="557" fill="#ebc5a6">ONE-WAY CONNECTIONS</text>
+  </g>
+</svg>

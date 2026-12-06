@@ -60,7 +60,7 @@ test('multi-site NAV components show alternatives instead of false single spawn'
  }
 });
 test('item categories tether to sites, not arbitrary sorted slots',()=>{
- const app=read('app.js'),html=read('index.html');
+ const app=read('app.js'),html=read('atlas.html');
  assert.doesNotMatch(app,/MAP_SLOTS|function markerSpot\(/);
  assert.match(app,/function isInMappedSite\(/);
  assert.match(app,/function placedItems\(/);

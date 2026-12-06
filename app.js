@@ -1,10 +1,13 @@
-/* TranZit Field Atlas — offline, no accounts, no game-state access. */
+/* BO2 Zombies Field Atlas — offline, no accounts, no game-state access. */
 (function(){
 "use strict";
-const D=window.TZ_DATA;if(!D){document.body.textContent="TranZit atlas data failed to load.";return;}
+const dieRise=location.search && new URLSearchParams(location.search).get("map")==="die-rise";
+const D=dieRise?window.DIE_RISE_DATA:window.TZ_DATA;
+if(!D){document.body.textContent="Atlas data failed to load.";return;}
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
-const KEY="tranzit-atlas-save-v1";
-const defaults={view:"map",side:"maxis",done:{},parts:{},found:{},crew:["Player 1","Player 2","Player 3","Player 4"],assign:{},mapFilters:[],mapMode:"route",atlasFilter:"all",zone:"depot",floor:0,selected:null,craftFocus:null,craftSelected:"jet"};
+const KEY=dieRise?"die-rise-atlas-save-v1":"tranzit-atlas-save-v1";
+const defaultCraft=dieRise?"trample":"jet";
+const defaults={view:"map",side:"maxis",done:{},parts:{},found:{},crew:["Player 1","Player 2","Player 3","Player 4"],assign:{},mapFilters:[],mapMode:"route",atlasFilter:"all",zone:D.zones[0].id,floor:0,selected:null,craftFocus:null,craftSelected:defaultCraft};
 let state,priorState={};
 try{priorState=JSON.parse(localStorage.getItem(KEY)||"{}")||{};state=Object.assign({},defaults,priorState);}catch(e){state=Object.assign({},defaults);}
 if(!Array.isArray(state.mapFilters))state.mapFilters=defaults.mapFilters.slice();
@@ -109,9 +112,9 @@ function showItem(id){
 }
 /* Interactive atlas. Pins are anchored to known sites, not invented exact in-room coordinates. */
 const svgNS="http://www.w3.org/2000/svg";
-const MAP_SYMBOLS={perk:"P",part:"+",bench:"⚒",paid:"$",turbine:"T",box:"?"};
-const MAP_LABELS={perk:"Perks",part:"Parts",bench:"Workbenches",paid:"Paid doors",turbine:"Turbine doors",box:"Mystery Box"};
-const MAP_PRIORITY={perk:0,box:1,bench:2,turbine:3,paid:4,part:5};
+const MAP_SYMBOLS=D.map?.symbols||{perk:"P",part:"+",bench:"⚒",paid:"$",turbine:"T",box:"?"};
+const MAP_LABELS=D.map?.labels||{perk:"Perks",part:"Parts",bench:"Workbenches",paid:"Paid doors",turbine:"Turbine doors",box:"Mystery Box"};
+const MAP_PRIORITY=D.map?.priority||{perk:0,box:1,bench:2,turbine:3,paid:4,part:5};
 // Category badges are callouts connected to the verified *site*, not in-room pins.
 // See data.js item.mapMode and the complete placement audit in AUDIT_ICON_PLACEMENT.md.
 // M16 iPhone hotfix: zoom=1 is a full-world overview; Reset must never crop the source map.
@@ -119,13 +122,13 @@ let zoom=1,panX=0,panY=0,pointers=new Map(),dragged=false,lastDrag=0,lastDragPoi
 let nativeTouchSeen=false,nativeTouches=new Map(),nativeDrag=false;
 let nativeTouchHandled=0,pointerHandled=0,panChanged=0,panAtBoundary=0,gestureStarts=0,pointerCaptureLost=0;
 
-const MAP_WORLD_LABELS=[
+const MAP_WORLD_LABELS=D.map?.worldLabels||[
  ["FARM",170,145],["DINER / GARAGE",503,26],["TOWN CENTER",358,140],
  ["BUS DEPOT",564,376],["POWER STATION",105,479],["THE TUNNEL",602,138],
  ["OBELISK / PYLON",205,183],["PROTOTYPE / NACHT",70,161],
  ["CABIN",255,293],["BRIDGE",495,188]
 ];
-const MAP_TEXT_CORNER=[["NOT TO SCALE",535,558]];
+const MAP_TEXT_CORNER=D.map?.cornerLabels||[["NOT TO SCALE",535,558]];
 const MAP_W=720,MAP_H=580;
 // Migrate saved map selections which refer to categories no longer shown on the world map.
 if(!state.mapKind||!(state.mapKind==="all"||MAP_SYMBOLS[state.mapKind])){state.mapKind="all";save();}
@@ -163,10 +166,10 @@ function buildMarkersAtSite(z,pins){
   const mark=item.type==="bench"?"⚒":b.code,done=item.buildPartIndex!==null&&item.buildPartIndex!==undefined&&state.parts[b.id+":"+item.buildPartIndex];
   g.append(svgEl("rect",{x:-17,y:-16,width:34,height:32,rx:8,fill:done?"#72b899":b.color,stroke:state.selected===item.id?"#fff":"#14252b","stroke-width":state.selected===item.id?3:2}));
   g.append(svgEl("text",{x:0,y:5,fill:"#0b1b21","font-size":mark.length>2?10.5:13,"font-weight":"900","text-anchor":"middle"},done?"✓":mark));
-  const label=item.type==="bench"?"Workbench":item.name.replace(/^(Jet Gun|Turbine|Shield|Turret|Electric Trap|NAV) /,"");
+  const label=item.type==="bench"?"Workbench":item.shortName||item.name.replace(/^(Jet Gun|Turbine|Shield|Turret|Electric Trap|NAV) /,"");
   const right=x<=520,tx=right?21:-21;
   g.append(svgEl("text",{x:tx,y:4,"class":"item-map-label craft-map-label","text-anchor":right?"start":"end"},label.length>21?label.slice(0,19)+"…":label));
-  g.append(svgEl("title",{},b.name+" · "+item.name+" · "+z.name+" · "+item.room+(item.alternateZones.length?" · possible alternate area":"")));
+  g.append(svgEl("title",{},b.name+" · "+item.name+" · "+z.name+" · "+item.room+(item.alternateZones?.length?" · possible alternate area":"")));
   pins.appendChild(g);
  });
 }
@@ -182,7 +185,7 @@ function mapItemsFor(zoneId){
  const items=placedItems(zoneId,state.mapKind==="all"?null:state.mapKind);
  const groups=Object.keys(MAP_SYMBOLS).map(type=>({type,items:items.filter(i=>i.type===type)})).filter(g=>g.items.length);
  groups.sort((a,b)=>(MAP_PRIORITY[a.type]??10)-(MAP_PRIORITY[b.type]??10));
- const cap=state.mapKind==="all"?(zoom>2.75?4:zoom>2.2?3:2):groups.length;
+ const cap=state.mapKind==="all"?(zoom>2.75?4:zoom>2.2?3:D.map?.overviewCategories??2):groups.length;
  const picked=groups.slice(0,cap);
  const selected=state.selected&&D.items.find(i=>i.id===state.selected);
  if(selected&&isInMappedSite(selected,zoneId)&&!picked.some(g=>g.type===selected.type)){
@@ -200,7 +203,7 @@ function calloutSpot(z,index){
   pylon:1,nacht:0,tunnel:2,cabin:0,bridge:1
  };
  const base=orientations[z.id]||0;
- const offsets=[[40,-29],[40,30],[-40,-29],[-40,30],[0,-55],[0,55],[-59,0],[59,0]];
+ const offsets=D.map?.calloutOffsets||[[40,-29],[40,30],[-40,-29],[-40,30],[0,-55],[0,55],[-59,0],[59,0]];
  const off=offsets[(index+base)%offsets.length];
  return [Math.max(28,Math.min(690,z.x+off[0])),Math.max(30,Math.min(546,z.y+off[1]))];
 }
@@ -311,7 +314,7 @@ function context(key){
   const arr=state.craftFocus?placedItems(z.id).filter(i=>i.buildId===state.craftFocus):placedItems(z.id);
   const notable=arr.slice().sort((a,b)=>(MAP_PRIORITY[a.type]??10)-(MAP_PRIORITY[b.type]??10)).slice(0,6);
   mapCard('<p>'+esc(z.description)+'</p><div class="map-sheet-footnote">Known site, not a verified indoor pickup position.</div><div class="map-card-items">'+notable.map(i=>'<button type="button" data-map-item="'+esc(i.id)+'"><span class="inline-pin" style="background:'+category(i.type).color+'">'+esc(MAP_SYMBOLS[i.type])+'</span>'+esc(i.name)+'</button>').join("")+'</div><div class="map-card-actions"><button type="button" class="button" data-map-more="'+z.id+'">All '+arr.length+' items here</button><button type="button" class="button ghost" data-open-zone="'+z.id+'">Room guide</button></div>',
-   z.stop?"BUS STOP "+z.stop:"LANDMARK",z.name);
+   z.stop?"BUS STOP "+z.stop:z.group||"LANDMARK",z.name);
  }else if(key.startsWith("more:")||key.startsWith("group:")){
   const ref=key.slice(key.indexOf(":")+1),parts=ref.split("|"),z=zone(parts[0]);if(!z)return;
   const type=parts[1],arr=placedItems(z.id,type).filter(i=>!state.craftFocus||i.buildId===state.craftFocus);
@@ -418,11 +421,15 @@ function renderZones(){
  const stops=D.zones.filter(z=>z.stop).sort((a,b)=>a.stop-b.stop);
  const hidden=D.zones.filter(z=>!z.stop);
  selector.innerHTML='<optgroup label="Bus stops">'+stops.map(z=>'<option value="'+z.id+'">'+z.stop+'. '+esc(z.name)+'</option>').join("")+'</optgroup><optgroup label="Between stops & hidden areas">'+hidden.map(z=>'<option value="'+z.id+'">'+esc(z.name)+'</option>').join("")+'</optgroup>';
+ if(dieRise){
+  selector.innerHTML=D.zones.map(z=>'<option value="'+z.id+'">'+esc(z.name)+'</option>').join("");
+ }
  selector.value=state.zone;
- $("#zoneTabs").innerHTML=stops.map(z=>'<button type="button" class="chip '+(state.zone===z.id?"on":"")+'" data-zone-tab="'+z.id+'">'+z.stop+'. '+esc(z.name.replace(" & Garage","").replace(" Station",""))+'</button>').join("");
+ const quickSites=dieRise?D.zones.filter(z=>z.quick):stops;
+ $("#zoneTabs").innerHTML=quickSites.map(z=>'<button type="button" class="chip '+(state.zone===z.id?"on":"")+'" data-zone-tab="'+z.id+'">'+(z.stop?z.stop+'. ':"")+esc(z.name.replace(" & Garage","").replace(" Station",""))+'</button>').join("");
  const z=zone(state.zone)||D.zones[0],plan=D.plans[z.id];
- const all=D.items.filter(i=>i.zone===z.id&&i.type!=="stop");
- let html='<div class="card site-overview"><div class="kicker">'+(z.stop?"BUS STOP "+z.stop:"OFF-ROUTE LOCATION")+'</div><h3>'+esc(z.name)+'</h3><p>'+esc(z.description)+'</p><div class="actions"><button type="button" class="button ghost" data-search-zone="'+z.id+'">Find all '+all.length+' entries here</button></div></div>';
+ const all=D.items.filter(i=>(i.zone===z.id||(dieRise&&i.alternateZones?.includes(z.id)))&&i.type!=="stop");
+ let html='<div class="card site-overview"><div class="kicker">'+(z.stop?"BUS STOP "+z.stop:z.group||"OFF-ROUTE LOCATION")+'</div><h3>'+esc(z.name)+'</h3><p>'+esc(z.description)+'</p><div class="actions"><button type="button" class="button ghost" data-search-zone="'+z.id+'">Find all '+all.length+' entries here</button></div></div>';
  if(plan){
   const floor=plan.floors[Math.max(0,Math.min(state.floor,plan.floors.length-1))];
   html+='<div class="site-diagram-heading"><strong>Room guide</strong><span>Schematic · not measured</span></div><div class="floor-toggle">'+plan.floors.map((f,i)=>'<button type="button" data-floor="'+i+'" class="'+(i===state.floor?"on":"")+'" aria-pressed="'+(i===state.floor)+'">'+esc(f.name)+'</button>').join("")+'</div>'+roomSvg(floor.rooms);
@@ -448,13 +455,18 @@ function questHowTo(step){
   (step.actions||[]).map(action=>'<li>'+esc(action)+'</li>').join('')+'</ol></div>'+
   '<div class="quest-proof"><strong>✓ CONFIRM BEFORE CHECKING OFF</strong><p>'+esc(step.confirm||'Confirm in your BO2 match.')+'</p></div>'+
   (step.warning?'<div class="quest-warning"><strong>WATCH OUT</strong><p>'+esc(step.warning)+'</p></div>':'')+
-  (step.tool?'<button type="button" class="button ghost quest-tool" data-craft-view="'+esc(step.tool)+'">View '+esc(step.tool==='jet'?'Jet Gun':'Turbine')+' parts in Craftables</button>':'');
+  (step.tool?'<button type="button" class="button ghost quest-tool" data-craft-view="'+esc(step.tool)+'">View '+esc(buildById(step.tool)?.name)+' parts in Craftables</button>':'');
 }
+const questReferences=D.questReferences||[
+ {name:"Call of Duty Wiki walkthrough",url:"https://callofduty.fandom.com/wiki/Tower_of_Babble#Walkthrough"},
+ {name:"ZFRR route guide",url:"https://zfrr.me/hub/tranzit-easter-egg/"},
+ {name:"COD Zombies Guides",url:"https://www.codzombiesguides.com/main-quests/black-ops-2/tranzit/"}
+];
 function questHelp(guide){
  return '<details class="quest-faq"><summary>STUCK? TROUBLESHOOTING & COMPLETION</summary>'+
   '<div class="quest-faq-body"><p class="quest-faq-outcome"><strong>How you know it worked:</strong> '+esc(guide.result)+'</p>'+
   guide.faq.map(([q,a])=>'<div class="quest-faq-pair"><strong>'+esc(q)+'</strong><p>'+esc(a)+'</p></div>').join('')+
-  '<p class="quest-faq-source">References: <a href="https://callofduty.fandom.com/wiki/Tower_of_Babble#Walkthrough" target="_blank" rel="noopener noreferrer">Call of Duty Wiki walkthrough</a> · <a href="https://zfrr.me/hub/tranzit-easter-egg/" target="_blank" rel="noopener noreferrer">ZFRR route guide</a> · <a href="https://www.codzombiesguides.com/main-quests/black-ops-2/tranzit/" target="_blank" rel="noopener noreferrer">COD Zombies Guides</a>.</p>'+
+  '<p class="quest-faq-source">References: '+questReferences.map(({name,url})=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(name)+'</a>').join(" · ")+'.</p>'+
   '<p class="quest-faq-source">The guide stores manual checkmarks on this device only. Trust in-game dialogue and effects to confirm achievement progress.</p></div></details>';
 }
 
@@ -543,7 +555,7 @@ function renderAtlas(){
  }).join("")||'<div class="empty"><strong>No matching locations</strong><p>Try another name, perk, door, or location; or clear your search.</p><button type="button" class="button ghost" data-quick-find="">Clear search</button></div>';
 }
 function renderCraftPanel(){
- if(!buildById(state.craftSelected))state.craftSelected="jet";
+ if(!buildById(state.craftSelected))state.craftSelected=defaultCraft;
  const chosen=buildById(state.craftSelected),panel=$("#craftPanel");
  const previousPicker=panel.querySelector?.(".craft-selector-grid");
  const previousSelection=panel.querySelector?.(".craft-selector.selected")?.dataset.craftSelect;
@@ -551,8 +563,8 @@ function renderCraftPanel(){
  const completedBuilds=D.builds.filter(b=>b.parts.every((_,i)=>!!state.parts[b.id+":"+i])).length;
  const collectedParts=D.builds.reduce((n,b)=>n+craftProgress(b).found,0);
  const totalParts=D.builds.reduce((n,b)=>n+b.parts.length,0);
- let html='<div class="craft-library-header"><div><strong>CHOOSE A BUILDABLE</strong><span>9 original builds · swipe to choose</span></div><span class="craft-library-progress">'+completedBuilds+'/9 ready · '+collectedParts+'/'+totalParts+' parts</span></div>';
- html+='<div class="craft-selector-grid" role="group" aria-label="Choose one of nine color-coded buildables">'+D.builds.map(b=>{
+ let html='<div class="craft-library-header"><div><strong>CHOOSE A BUILDABLE</strong><span>'+D.builds.length+' original builds · swipe to choose</span></div><span class="craft-library-progress">'+completedBuilds+'/'+D.builds.length+' ready · '+collectedParts+'/'+totalParts+' parts</span></div>';
+ html+='<div class="craft-selector-grid" role="group" aria-label="Choose a color-coded buildable">'+D.builds.map(b=>{
   const p=craftProgress(b),active=b.id===chosen.id;
   return '<button class="craft-selector '+(active?"selected":"")+'" type="button" data-craft-select="'+b.id+'" aria-pressed="'+active+'" aria-label="'+esc(b.name)+', '+p.found+' of '+p.total+' parts collected" style="--craft-color:'+b.color+'">'+
    '<span class="craft-emblem" aria-hidden="true">'+esc(b.code)+'</span><span class="craft-label"><strong>'+esc(b.name)+'</strong><small>'+(p.found===p.total?"Ready to assemble":p.found+'/'+p.total+' parts checked')+'</small></span></button>';
@@ -583,7 +595,7 @@ function renderCraftPanel(){
   '<button type="button" class="button ghost" data-craft-bench="'+chosen.id+'">'+(chosen.benchItemId?"Show bench on map":"Show possible areas")+'</button></div>';
  html+='<details class="craft-accuracy"><summary>Map accuracy and saved progress</summary><p>Map badges identify verified sites and possible spawn areas, not exact pickup coordinates. A part may spawn in one of several rooms; source notes are not measured pins. These are manual checkmarks shared with Crew on this device only, not synchronized with Black Ops II.</p></details></section>';
  panel.innerHTML=html;
- // Keep the nine-build picker stable during checklist rerenders; when entering
+ // Keep the build picker stable during checklist rerenders; when entering
  // Craftables from a map action, reveal the selected recipe without page-jumping.
  const picker=panel.querySelector?.(".craft-selector-grid");
  if(picker){
@@ -611,17 +623,21 @@ function renderCrew(){
  html+='<div class="site-diagram-heading"><strong>Buildable tracker</strong><span>Open one to check its parts</span></div>';
  D.builds.forEach(b=>{
   const complete=b.parts.filter((_,i)=>state.parts[b.id+":"+i]).length;
-  const isOpen=alreadyRendered?previouslyOpen.includes(b.id):b.id==="turbine";
+  const isOpen=alreadyRendered?previouslyOpen.includes(b.id):b.id===(dieRise?defaultCraft:"turbine");
   html+='<details class="build-card" data-build="'+b.id+'" style="--craft-color:'+b.color+'" '+(isOpen?"open":"")+'><summary><span><strong><span class="mini-craft-code">'+esc(b.code)+'</span> '+esc(b.name)+'</strong><small>'+esc(zone(b.zone).name)+' · '+esc(b.location)+'</small></span><span class="pill">'+complete+'/'+b.parts.length+'</span></summary><div class="build-content">'+
    b.parts.map((part,i)=>'<div class="row-item"><div class="left"><strong>'+esc(part[0])+'</strong><small>'+esc(part[1])+'</small></div><button class="tick '+(state.parts[b.id+":"+i]?"checked":"")+'" type="button" data-part="'+b.id+":"+i+'" aria-label="'+(state.parts[b.id+":"+i]?"Uncheck ":"Mark found ")+esc(part[0])+'" aria-pressed="'+!!state.parts[b.id+":"+i]+'">'+(state.parts[b.id+":"+i]?"✓":"○")+'</button></div>').join("")+
    '<div class="actions"><button class="button ghost" data-open-zone="'+b.zone+'">Show bench location</button></div></div></details>';
  });
  html+='<div class="card"><h3>New match?</h3><p>Reset checked objectives, parts, and item markers without removing your player names.</p><button class="button danger" id="resetSession" type="button">Reset this match</button></div>';
- html+='<details class="build-card reference-details"><summary><span><strong>Sources & accuracy notes</strong><small>Community guides and reference map</small></span></summary><div class="build-content"><p>World positions are reference-aligned; interiors and part markers remain schematic where not verified.</p>'+D.references.map(r=>'<div class="row-item"><a class="source-link" href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">'+esc(r.name)+'</a></div>').join("")+'<p class="footer-note">Unofficial fan utility. No paid backend or live BO2 tracking. Offline caching requires one successful online load.</p></div></details>';
+ html+='<details class="build-card reference-details"><summary><span><strong>Sources & accuracy notes</strong><small>Community guides and reference map</small></span></summary><div class="build-content"><p>'+(dieRise?"The route schematic groups areas by building and elevation. Use the room notes for individual parts and shafts.":"World positions are reference-aligned; interiors and part markers remain schematic where not verified.")+'</p>'+D.references.map(r=>'<div class="row-item"><a class="source-link" href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">'+esc(r.name)+'</a></div>').join("")+'<p class="footer-note">Unofficial fan utility. No paid backend or live BO2 tracking. Offline caching requires one successful online load.</p></div></details>';
  panel.innerHTML=html;
  panel.dataset.ready="1";
 }
 function help(){
+ if(dieRise){
+  modal("Help & Settings",'<div class="stack"><p><b>Map:</b> Use the map key to find perk shafts, workbenches, the Mystery Box and routes between buildings. Elevator badges indicate a shaft or floor group. Check the in-game cabin for the current machine and direction of travel.</p><p><b>Easter Egg:</b> Follow either High Maintenance route, assign objectives and confirm each step in-game.</p><p><b>Craftables:</b> Check off parts and locate benches. Your progress stays on this device.</p><p><b>Offline:</b> In Safari, use Share → Add to Home Screen. Open it once online and wait for Offline Ready.</p><button type="button" class="button" id="helpMapScan">Open map diagnostics</button><p><a class="source-link" href="./">Back to map selection</a></p></div>');
+  return;
+ }
  modal("Help & Settings",'<div class="stack"><p><b>Map:</b> All major locations and important item icons appear directly on the geography. Tap a numbered stop, perk, part, bench, mystery box or door marker to open its details. Wall guns, special access, Easter egg steps and secrets remain in the separate reference views, not in world-map markers. A <b>+number</b> marker lists the other items at that location.</p><p><b>Map key:</b> Each symbol has a color and meaning. Tap a category in the key to show more icons of that type, or <b>All</b> to restore the overview. Pinch to zoom, drag to pan, or expand the map.</p><p><b>Easter Egg:</b> The separate <b>EASTER EGG</b> tab contains the Maxis and Richtofen steps, progress checks and four-player assignments. A Locate button brings you back to the correct map site.</p><p><b>Sites, Find and Crew:</b> Room notes, searchable listings, buildable part checklists and names remain available without cluttering the main map.</p><p><b>Map diagnostics:</b> Run the privacy-safe v2 map performance scanner while panning and pinching, then copy the report.</p><button type="button" class="button" id="helpMapScan">Open map diagnostics</button><p><b>Offline:</b> Safari Share → Add to Home Screen. Launch once online, then test airplane mode. Information is saved only on your phone, not synced with the game.</p><p><b>Accuracy:</b> Roads and buildings follow the supplied reference map; icons are site-level guides, not measured in-game pickup coordinates. Alternate spawns are listed in details.</p></div>');
 }
 function isAccidentalMapClick(e){
@@ -864,8 +880,31 @@ window.TZ_MAP_TELEMETRY=(light=false)=>({
  labels:light?undefined:document.querySelectorAll("#mapLabels [data-world-x]").length,
  expanded:light?undefined:document.getElementById("interactiveMap").classList.contains("map-expanded")
 });
-function network(){const b=$("#networkStatus");b.textContent=navigator.onLine?"CACHE PENDING":"OFFLINE MODE";b.classList.toggle("warn",!navigator.onLine);}
-window.addEventListener("online",network);window.addEventListener("offline",network);network();
-if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("./sw.js").then(()=>navigator.serviceWorker.ready).then(()=>{$("#networkStatus").textContent=navigator.onLine?"OFFLINE READY":"OFFLINE MODE";}).catch(()=>{$("#networkStatus").textContent="ONLINE ONLY";$("#networkStatus").classList.add("warn")});}else if(location.protocol!=="https:"){$("#networkStatus").textContent="HTTPS REQUIRED";}
+if(dieRise){
+ document.title="Die Rise // Field Atlas";
+ document.body.dataset.atlas="die-rise";
+ $("#atlasMark").innerHTML="D<span>R</span>";
+ $("#atlasEdition").textContent="REVOLUTION • 2013";
+ $("#atlasTitle").innerHTML="DIE <span>RISE</span> <small>ATLAS</small>";
+ $("#view-map").setAttribute("aria-label","Interactive Die Rise map");
+ $("#worldMap").setAttribute("aria-label","Die Rise route and elevation schematic with selectable sites and map categories");
+ $("#mapWorld image").setAttribute("href","./die-rise-art.svg");
+ $("#mapGuide").textContent="Tap a site for room and route notes. Elevator badges show shaft areas. Machines can move during a match and may shuffle between shafts. Drops and jumps are directional.";
+ $("#questName").textContent="HIGH MAINTENANCE · FIELD GUIDE";
+ $("#questDescription").textContent="Original BO2 Die Rise · Four-player steps, equipment, confirmation cues and Mahjong.";
+ $$("[data-side]").forEach(button=>{
+  button.querySelector("small").textContent=D.quests[button.dataset.side].length+" steps · power ON";
+ });
+ $('[data-view="quest"]').setAttribute("aria-label","High Maintenance Easter egg");
+ $("#craftEdition").textContent="BUILDABLES · ORIGINAL DIE RISE";
+ $("#craftDescription").textContent="Three source-backed builds. Pick one, check its parts, and open known map areas.";
+ $("#sheetBrand").textContent="DIE RISE FIELD ATLAS";
+ $("#atlasSearch").placeholder="Perks, elevators, Mahjong, parts…";
+ const quickTerms=["Trample Steam","Sliquifier","Pack-a-Punch","Elevator","Mahjong"];
+ $$(".quick-find button").forEach((button,index)=>{
+  button.textContent=quickTerms[index];
+  button.dataset.quickFind=quickTerms[index];
+ });
+}
 renderNav();renderMap();renderZones();renderQuest();renderAtlas();renderCraftPanel();renderCrew();
 })();
