@@ -1,8 +1,8 @@
-const CACHE='tranzit-atlas-v17';
+const CACHE='tranzit-atlas-v18';
 // Cache Storage is shared by all GitHub Pages projects on this origin.
 const OWNED_CACHE_PREFIX='tranzit-atlas-';
 const ASSETS=[
- './','./index.html','./atlas.html','./styles.css?v=17','./app.js?v=17','./offline.js?v=17','./diagnostics.js',
+ './','./index.html','./atlas.html','./styles.css?v=18','./app.js?v=18','./offline.js?v=18','./diagnostics.js',
  './data.js','./die-rise-data.js','./manifest.webmanifest','./icon.svg','./apple-touch-icon.png',
  './world-art.svg','./die-rise-art.svg'
 ];

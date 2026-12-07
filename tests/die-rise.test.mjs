@@ -65,3 +65,28 @@ test('High Maintenance shares setup and finale while preserving route-specific i
  assert.equal(map.questGuide.maxis.players,'4 players');
  assert.equal(map.questGuide.richtofen.power,'ON throughout');
 });
+
+test('High Maintenance safeguards and both opposing Maxis launcher pairs',()=>{
+ const maxis=map.quests.maxis.flatMap(s=>[s.note,...s.actions,s.confirm,s.warning]).join(' ');
+ const richtofen=map.quests.richtofen.flatMap(s=>[s.note,...s.actions,s.confirm,s.warning]).join(' ');
+ assert.match(maxis,/escalator-bottom lion ↔ rooftop lion beside the two adjacent elevators/);
+ assert.match(maxis,/lobby lion ↔ rooftop lion beside the lone elevator/);
+ assert.match(maxis,/No player needs to go down or be revived/);
+ assert.match(richtofen,/four stations register/);
+ assert.match(richtofen,/locks out Maxis/);
+ assert.match(map.questGuide.maxis.prep.join(' '),/Prior completion/);
+ assert.match(map.questGuide.maxis.result,/non-permanent/);
+ assert.equal(map.quests.maxis.length,11);assert.equal(map.quests.richtofen.length,8);
+});
+test('Mahjong solver handles 576 color permutations and invalid observations',()=>{
+ const {solveMahjong,colors}=map.questTools,dirs=['North','East','South','West'];
+ const perms=a=>a.length?a.flatMap((v,i)=>perms(a.filter((_,j)=>j!==i)).map(p=>[v,...p])):[[]];
+ for(const w of perms(Array.from(colors)))for(const n of perms(Array.from(colors))){
+  const result=solveMahjong(w,n);assert.equal(result.status,'ready');
+  assert.deepEqual(Array.from(result.order),n.map(c=>dirs[w.indexOf(c)]));
+ }
+ assert.equal(solveMahjong(['Red','Red','',''],colors).status,'duplicate');
+ assert.equal(solveMahjong(['Red','','',''],colors).status,'incomplete');
+ assert.equal(solveMahjong(['Purple','','',''],colors).status,'invalid');
+ assert.equal(solveMahjong(null,colors).status,'invalid');
+});

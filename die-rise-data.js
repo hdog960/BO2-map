@@ -136,10 +136,10 @@ window.DIE_RISE_DATA = (function () {
   ["roof","floor-roof","Golden floor ring · roof","Near the drop-down to the left of the Semtex area","Shared floor-ring puzzle. Mark its current order as a team."],
   ["mall","floor-food","Golden floor ring · Food Court","Past the SVU-AS on the Food Court route","Shared floor-ring puzzle. Stop the sequence when a ring goes out."],
   ["roof","dragon-orbs","Dragon mouth orbs","Inside the two rooftop dragon mouths","After the floor rings, use a sniper to knock both orbs to the spawn lions."],
-  ["spawn","lion-spawn","Maxis lion plate · lobby","Foot of the left stairs inside the starting room","Place a Trample Steam aligned with the lion’s head."],
-  ["spawn","lion-escalator","Maxis lion plate · escalator","Bottom of the escalators near Quick Revive","One of the two spawn-side Trample Steams that receives an orb."],
-  ["roof","lion-pair","Maxis lion plate · elevator pair","Rooftop beside the two adjacent power-room elevators","Align one Trample Steam toward the tower."],
-  ["roof","lion-lone","Maxis lion plate · lone elevator","Rooftop by the lone elevator and Box alcove","This is the other roof-side receiving plate."],
+  ["spawn","lion-spawn","Maxis lion plate · lobby","Foot of the left stairs inside the starting room","Align toward the opposing rooftop lone-elevator / Box lion seal."],
+  ["spawn","lion-escalator","Maxis lion plate · escalator","Bottom of the escalators near Quick Revive","Face the opposing rooftop elevator-pair lion seal."],
+  ["roof","lion-pair","Maxis lion plate · elevator pair","Rooftop beside the two adjacent power-room elevators","Face the opposing escalator-bottom lion seal across the gap."],
+  ["roof","lion-lone","Maxis lion plate · lone elevator","Rooftop by the lone elevator and Box alcove","Face the opposing spawn lobby lion seal across the gap."],
   ["spawn","zombie-m14","Richtofen zombie plate · M14","Outside Quick Revive near the M14","Aim a Trample Steam in the direction the zombie symbol faces."],
   ["roof","zombie-roof-1","Richtofen zombie plate · rooftop 1","One of the two seals by the route below the Claymores","Bring one Trample Steam for each marked seal."],
   ["roof","zombie-roof-2","Richtofen zombie plate · rooftop 2","Second seal near the same rooftop drop","Use both nearby seals as separate stations."],
@@ -204,6 +204,7 @@ window.DIE_RISE_DATA = (function () {
   {title:"Turn on power and build the NAV Table", zone:"power", tool:"nav",
    note:"Start with four players on Original. Use the freight elevator to reach power, then assemble the rooftop NAV Table.",
    actions:[
+    "Build the Trample Steam from the four lobby parts at the bench below spawn; each player collects one. If you already left spawn, return via a safe route.",
     "Gather all four players in the freight elevator in the starting lobby. At the bottom, follow the key corridor and jump to the Power Building.",
     "Buy the green double doors for 750 points, flip the switch in the sewing room and leave it on.",
     "Ride up to the Dragon Rooftop. Bring the board, radio, meteorite and electrical box to the wall below the tower ramp."
@@ -218,7 +219,7 @@ window.DIE_RISE_DATA = (function () {
     "Call out when everyone can safely stand on a ring, then activate all four at once."
    ],
    confirm:"The rings stay lit and the quest dialogue plays.",
-   warning:"A ring on a cabin roof is different from a ring on the floor. Avoid riding into the upper stop."},
+   warning:"Use the marked cabins, not randomized perk machines. All four players must overlap in time. If nothing lights, check Original difficulty, the assembled NAV Table, saved allegiance and correct cabins. Step off before the upper stop."},
   {title:"Find the floor-ring order", zone:"mall",
    note:"Use the M14, Food Court, Semtex-side roof and bank-side rooftop/ledge rings. The order changes each match.",
    actions:[
@@ -236,7 +237,7 @@ window.DIE_RISE_DATA = (function () {
     "Return to the spawn lobby and verify one orb under each lion’s paw."
    ],
    confirm:"Both orbs are present under the lions at spawn.",
-   warning:"Decide on your route now. Richtofen charges the orbs in place, while Maxis needs players to pick them up."}
+   warning:"Choose the route before interacting. Spinning the orbs with the Sliquifier locks out Maxis. Leave the balls under the lions for Richtofen."}
  ];
  const finale = [
   {title:"Decode the Mahjong tiles", zone:"roof",
@@ -245,60 +246,62 @@ window.DIE_RISE_DATA = (function () {
     "Use the Mahjong tiles map filter for all eleven candidate sites. Record the color and symbol of each of the eight tiles you find.",
     "Read directions as North 北, East 東, South 南 and West 西. A bird is 1. Two, three and four bamboo marks are 2, 3 and 4.",
     "Match each colored direction tile to the number tile in the same color. For example, a green West tile and green three mean West is third.",
-    "Use the marked tower corner as North. From the North side looking toward the tower center, West is on your right, East on your left, and South across from you."
+    "North is the marked tower leg facing the Trample Steam building; West faces the sun. From North looking inward, East is left, West right, South opposite. Enter the eight actual colors in the solver."
    ],
    confirm:"You have four distinct directions in numbered order and can identify the North post at the tower.",
-   warning:"Use the colors and symbols from this match. A bird is a number tile."},
+   warning:"Use the four colors from this match: red, blue, green, black. A bird is 1. Each group must contain each color exactly once."},
   {title:"Strike the four tower posts in order", zone:"roof",
    note:"Buy Galvaknuckles in the upside-down building and use them on the four Pylon corners.",
    actions:[
     "Buy the 6,000-point Galvaknuckles after your route’s charge step. On Maxis, finish the Ballistic Knife ritual before that player buys them.",
-    "Return to the rooftop tower and identify its four corner posts from North.",
+    "Return to the rooftop tower and identify its four posts using the fixed North tile. Verify the base charge and glowing posts before punching.",
     "Punch each post once in the 1 → 2 → 3 → 4 order you read from the tiles."
    ],
    confirm:"The full tower pulses orange for Maxis or blue for Richtofen, and the team receives the perk reward. High Maintenance unlocks if eligible.",
-   warning:"If the attempt fails, verify the direction and color pairings, then wait until the next round for another attempt."}
+   warning:"If the attempt fails, recheck the pairings and North. Wait until the next round and the posts relight before retrying. See the tower-glitch FAQ if a verified sequence repeatedly fails."}
  ];
  const quests = {
   maxis:[
    ...start,
    {title:"Collect the dragon orbs", zone:"spawn",
-    note:"Two different players collect one orb each beneath the lions.",
+    note:"Two different players collect one orb each. Community-tested runs show any character can carry either orb.",
     actions:["Assign a different carrier to each lion.", "Interact with each orb beneath the paws. Remember who holds which orb for the later plate step."],
-    confirm:"The team has two orb carriers, each with a place-orb prompt at a valid plate.",
+    confirm:"Both orbs are gone from beneath the lions and the team knows who picked them up. The placement prompt appears later when an opposing launcher pair locks.",
     warning:"There is no reliable inventory icon. Keep note of the carriers and leave Sliquifier fire away from the orbs."},
    {title:"Clear the Buddha Room", zone:"buddha",
     note:"Get 15 consecutive kills on the ground floor of the Buddha Room.",
     actions:["Move the whole team to the Buddha Room and funnel zombies onto its ground floor.", "Count kills together and stop killing elsewhere until Maxis gives the reincarnation cue."],
     confirm:"Maxis says reincarnation will reveal the way forward.",
-    warning:"An outside kill can reset the streak. Keep shooters and their targets on the lower floor."},
+    warning:"Outside kills reset the streak. Kills on the upper ledge or passage between the large statues do not count. Keep targets on the main lower ritual floor. Any weapon works."},
    {title:"Use the upgraded Ballistic Knife", zone:"buddha",
     note:"Get the Krauss Refibrillator and fire it in the Buddha Room after Maxis’s cue.",
     actions:[
      "Have a player who has never bled out or bought Galvaknuckles or the Bowie Knife obtain the Ballistic Knife from the Mystery Box.",
      "Spend 5,000 at the Pack-a-Punch elevator to turn it into the Krauss Refibrillator.",
-     "Return to the Buddha Room and fire it. If the cue fails, try firing at a zombie inside the room."
+     "After the kill cue, fire an upgraded blade into the floor or wall of the Buddha Room. No player needs to go down or be revived.",
+      "If the cue fails, recheck the kill cue and weapon. A bugged holder should trade away the knife so another eligible player can obtain and upgrade it."
     ],
     confirm:"Maxis acknowledges the completed ritual.",
-    warning:"A prior bleed-out or melee upgrade can block this step. Give the knife role to an eligible player."},
+    warning:"A full death (including falling or being crushed) or melee upgrade can block this step. Keep a backup eligible player. Any eligible character can do the ritual, including an orb carrier."},
    {title:"Deploy the four lion plates", zone:"roof", tool:"trample",
     note:"Use the two spawn-side lion symbols and the two rooftop lion symbols.",
     actions:[
-     "Build four Trample Steams. Assign two players to the foot of the left lobby stairs and the escalator bottom near Quick Revive.",
+     "Build one Trample Steam at its bench if needed; each of four players collects and deploys their own device. Assign the two orb carriers to the foot of the left lobby stairs and the escalator bottom near Quick Revive.",
      "Send the other two to the rooftop elevator pair and the lone elevator by the rooftop Box room.",
-     "Face each Trample Steam in the direction its lion looks, toward the tower. Keep the orb carriers available for the spawn-side plates."
+     "Pair A: escalator-bottom lion ↔ rooftop lion beside the two adjacent elevators. Pair B: lobby lion ↔ rooftop lion beside the lone elevator / Box room.",
+      "Cover each lion seal and aim in the direction the lion faces, toward its opposite launcher. The rooftop devices face back toward spawn, not all toward the Pylon. A properly placed device locks and loses its pickup prompt."
     ],
     confirm:"All four Trample Steams lock to their lion symbols.",
-    warning:"Check the lion symbols. The golden zombie plates belong to Richtofen."},
+    warning:"Check the lion symbols and both ends of each opposing pair. The golden zombie plates belong to Richtofen. Reposition movable devices that have not locked."},
    {title:"Launch the orbs to charge Maxis’s tower", zone:"spawn", tool:"trample",
     note:"Place one orb on the lobby plate and the other on the escalator plate.",
     actions:[
-     "With all four plates aligned, have each carrier use the place prompt on the assigned spawn-side plate.",
+     "After both devices in each opposing pair lock, each orb carrier interacts beside their assigned spawn-side launcher. Do not step onto the launch surface.",
      "Watch both orbs travel to their receiving plates and back as the tower charges.",
      "If an orb returns to the lion before completion, collect it again and recheck the plates."
     ],
     confirm:"Orange wisps reach the Pylon and its base glows orange.",
-    warning:"If there is no place prompt, check the carrier and plate alignment. Replace plates that fail to lock."},
+    warning:"If the prompt is missing, check the carrier, both opposing locked devices and whether the pair already has an orb. Reposition movable devices or replace destroyed ones. Keep both orbs bouncing until Maxis confirms."},
    ...finale
   ],
   richtofen:[
@@ -310,14 +313,16 @@ window.DIE_RISE_DATA = (function () {
      "Shoot each orb in place until it spins. Budget roughly 20 shots per orb and use the visible spin as your cue.",
      "Have Samuel listen for Richtofen’s request for a sacrifice."
     ],
-    confirm:"Both orbs spin and Richtofen gives the sacrifice cue.",
-    warning:"Do this before collecting the orbs for Maxis. Verify each orb’s spin before spending more shots."},
+    confirm:"Both orbs spin and Samuel hears Richtofen request a sacrifice.",
+    warning:"Do not collect either orb. Spinning them locks out Maxis. Confirm the spin before spending more shots; use a Max Ammo refill if necessary."},
    {title:"Charge the tower from four zombie plates", zone:"roof", tool:"trample",
     note:"Set up one Trample Steam per golden zombie symbol and launch targets toward the tower.",
     actions:[
-     "Bring four Trample Steams to the golden zombie symbols: the M14 landing, two near the rooftop drop below the Claymores, and the Semtex balcony.",
+     "Each of the four players collects and deploys their own Trample Steam on a separate golden zombie symbol: the M14 landing, two near the rooftop drop below the Claymores, and the Semtex balcony.",
      "Aim each plate along the zombie symbol toward the Pylon.",
-     "Lead zombies onto the plates until each location registers and Samuel gets the signal to use Galvaknuckles."
+     "Lead zombies onto each launcher. Have Samuel listen for confirmation at each station; record the four individually in the tracker.",
+      "Leaving the M14 escalator couch in place can simplify zombie routing. Replace broken devices.",
+      "Do not proceed until all four stations register and Samuel hears the Galvaknuckles instruction."
     ],
     confirm:"Richtofen acknowledges the charge and the tower base glows blue.",
     warning:"Lion symbols are for Maxis. If one plate fails to register, check its position, facing and condition."},
@@ -325,30 +330,33 @@ window.DIE_RISE_DATA = (function () {
   ]
  };
  const sharedPrep = [
-  "Start a four-player match from the lobby on Original difficulty.",
+  "Start a four-player match from the lobby on Original (not Easy). Prior completion of the intended side can block activation. Check saved Die Rise allegiance; choose the opposite side or eligible profiles for a normal repeat run.",
   "Keep the Power Building switch on and assemble the NAV Table on the Dragon Rooftop.",
-  "Bring a sniper rifle, four Trample Steams and Galvaknuckles for the finale. Choose one route after the shared steps."
+  "Build one Trample Steam at its bench and have each player collect one. Budget 1,000 for the wall sniper and 6,000 for Galvaknuckles; Maxis also needs 950 per Box spin plus 5,000 for Pack-a-Punch. Save a zombie between stages where practical. Choose one route after the shared steps."
  ];
  const sharedFaq = [
   ["Can fewer players finish the quest?","The original BO2 quest requires four players for the synchronized elevator rings."],
   ["Why did the floor rings reset?","A wrong entry clears the sequence. Re-enter the known prefix and try a different ring next."],
-  ["Why did the tower reject my punches?","Pair tile colors, use the tile at the North post to orient yourself, and wait for the next round before retrying."]
+  ["Why do the elevator rings not activate?","Verify Original difficulty, a full lobby, power, the assembled NAV Table, the four marked cabins, simultaneous contact and saved allegiance."],
+  ["Why did the tower reject my punches?","Verify the charge, all eight colors and the fixed North post. If the posts go dark, wait for the next round."],
+  ["The verified order still fails. What now?","A community-reported glitch can reject a correct sequence. After the posts relight, some players report success by hitting the other three posts before entering the correct sequence, even if the glow disappears. This is not guaranteed; use only after checking the normal method."],
+  ["What carries over to Buried?","The map icon reflects saved tower allegiance. Coordinate the same allegiance on TranZit, Die Rise and Buried for all four players for the Victis super quest. Die Rise’s card goes in Buried’s table; TranZit’s card goes in Die Rise’s table. Perks can be lost on downing."]
  ];
  const questGuide = {
   maxis:{
    players:"4 players", power:"ON throughout", gear:"Sniper / Trample Steam / Ballistic Knife / Galvaknuckles",
    intro:"Take the dragon orbs, complete the Buddha Room ritual, then bounce the orbs between the lion plates to charge the Pylon.",
    prep:[...sharedPrep,"Assign the Ballistic Knife role early. That player should avoid buying either melee upgrade and avoid bleeding out before the ritual."],
-   reminder:"Use the two spawn-side plates to launch the orbs after all four lion plates lock into place.",
-   result:"The full tower surges orange and the team receives all six perks. The High Maintenance achievement unlocks if eligible.",
-   faq:[...sharedFaq,["The upgraded knife didn’t work. What should we check?","Wait for the Buddha Room kill cue, use an eligible holder and fire the upgraded knife in the room. If needed, try shooting a zombie there."]]
+   reminder:"Use the two spawn-side launchers after both opposing pairs lock. Keep a second eligible knife holder in reserve.",
+   result:"The tower surges orange, dragon flares activate and the team receives all six non-permanent perks. The saved map allegiance becomes orange. The High Maintenance achievement unlocks if eligible.",
+   faq:[...sharedFaq,["The upgraded knife didn’t work. What should we check?","Wait for the lower-floor kill cue and fire the upgraded knife into the floor or wall. Do not deliberately down or revive a player. If the holder is bugged, trade it away so another eligible player can obtain and upgrade it."]]
   },
   richtofen:{
    players:"4 players", power:"ON throughout", gear:"Sniper / Sliquifier / Trample Steam / Galvaknuckles",
    intro:"Spin the dragon orbs with the Sliquifier, then use four zombie-symbol plates to charge the Pylon before the Mahjong finale.",
    prep:[...sharedPrep,"Reserve Sliquifier ammo for the two dragon orbs. Assign Samuel to listen for Richtofen’s instructions."],
    reminder:"Use the golden zombie plates and align each toward the tower.",
-   result:"The full tower surges blue and the team receives all six perks. The High Maintenance achievement unlocks if eligible.",
+   result:"The tower surges blue, dragon flares activate and the team receives all six non-permanent perks. The saved map allegiance becomes blue. The High Maintenance achievement unlocks if eligible.",
    faq:[...sharedFaq,["Why is the tower base still dark?","Check that both orbs were spinning and all four zombie-symbol plates registered. Replace damaged plates and verify their aim."]]
   }
  };
@@ -369,7 +377,9 @@ window.DIE_RISE_DATA = (function () {
 
  const questReferences = [
   {name:"COD Zombies Guides",url:"https://www.codzombiesguides.com/main-quests/black-ops-2/die-rise"},
-  {name:"ZFRR High Maintenance",url:"https://zfrr.me/hub/die-rise-easter-egg/"}
+  {name:"ZFRR High Maintenance",url:"https://zfrr.me/hub/die-rise-easter-egg/"},
+  {name:"Community-tested Maxis mechanics and bug notes",url:"https://www.reddit.com/r/CODZombies/comments/hem24e/bo2_high_maintenance_die_rise_maxis_easter_egg/"},
+  {name:"MrRoflWaffles original BO2 guide (2026)",url:"https://www.youtube.com/watch?v=kpMbNt_dyME"}
  ];
  const references = [
   ...questReferences,
@@ -380,5 +390,13 @@ window.DIE_RISE_DATA = (function () {
   {name:"ZFRR wall buys and Box",url:"https://zfrr.me/hub/die-rise-weapons/"},
   {name:"ZFRR achievements",url:"https://zfrr.me/hub/die-rise-achievements/"}
  ];
- return {zones,types,items,builds,quests,questGuide,plans,map,questReferences,references};
+ function solveMahjong(winds,numbers){
+ const colors=["Red","Blue","Green","Black"],directions=["North","East","South","West"];
+ if(!Array.isArray(winds)||!Array.isArray(numbers)||winds.length!==4||numbers.length!==4||[...winds,...numbers].some(c=>c!==""&&!colors.includes(c)))return {status:"invalid",order:[]};
+ if([winds,numbers].some(a=>new Set(a.filter(Boolean)).size!==a.filter(Boolean).length))return {status:"duplicate",order:[]};
+ if([...winds,...numbers].some(c=>!c))return {status:"incomplete",order:[]};
+ return {status:"ready",order:numbers.map(c=>directions[winds.indexOf(c)])};
+}
+ const questTools={colors:["Red","Blue","Green","Black"],winds:["North 北","East 東","South 南","West 西"],numbers:["1 · Bird","2 · Bamboo","3 · Bamboo","4 · Bamboo"],floorRings:["M14 / Quick Revive","Food Court / SVU-AS","Semtex-side roof","Bank-side ledge / AK-74u"],stations:["M14 landing","Claymore-side rooftop seal 1","Claymore-side rooftop seal 2","Semtex balcony"],solveMahjong};
+ return {zones,types,items,builds,quests,questGuide,plans,map,questReferences,references,questTools};
 })();

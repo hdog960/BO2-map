@@ -16,6 +16,14 @@ if(!Object.prototype.hasOwnProperty.call(priorState,"mapMode"))state.mapMode=sta
 const MAP_MODES={route:[],quest:["bench"],gear:["perk","part","bench","box"],doors:["paid","turbine"]};
 if(!Object.keys(MAP_MODES).includes(state.mapMode)&&state.mapMode!=="custom")state.mapMode="route";
 if(!Array.isArray(state.crew)||state.crew.length!==4)state.crew=defaults.crew.slice();
+const newQuestTools=()=>({winds:["","","",""],numbers:["","","",""],floor:[],stations:[false,false,false,false]});
+if(dieRise&&D.questTools){
+ const old=state.dieRiseTools||{},clean=newQuestTools();
+ for(const key of ["winds","numbers"])if(Array.isArray(old[key])&&old[key].length===4)clean[key]=old[key].map(c=>D.questTools.colors.includes(c)?c:"");
+ if(Array.isArray(old.floor))clean.floor=[...new Set(old.floor.filter(i=>Number.isInteger(i)&&i>=0&&i<4))];
+ if(Array.isArray(old.stations)&&old.stations.length===4)clean.stations=old.stations.map(v=>v===true);
+ state.dieRiseTools=clean;
+}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){console.warn("Progress storage unavailable",e)}};
 // Migrate position-based IDs from the initial release to stable item IDs.
 let migrated=false;for(const i of D.items){if(i.legacyId && state.found[i.legacyId] && !state.found[i.id]){state.found[i.id]=true;migrated=true;}}if(migrated)save();
@@ -450,6 +458,25 @@ function renderQuestCrewSummary(){
  ).join("")+'</div><p class="quest-crew-footnote">'+assigned+' of '+D.quests[state.side].length+' '+(state.side==="maxis"?"Maxis":"Richtofen")+' objectives assigned. Player names and assignments are saved on this device only.</p>';
 }
 
+function questHelperResult(){
+ const s=state.dieRiseTools,r=D.questTools.solveMahjong(s.winds,s.numbers);
+ return r.status==="ready"?"Punch order: "+r.order.map((d,i)=>(i+1)+". "+d).join(" → "):r.status==="duplicate"?"Duplicate colors. Each color appears once in each group.":"Enter all eight observed colors.";
+}
+function questFloorResult(){return state.dieRiseTools.floor.length?state.dieRiseTools.floor.map((i,n)=>(n+1)+". "+D.questTools.floorRings[i]).join(" → "):"No confirmed rings recorded.";}
+function updateDieRiseTools(){
+ const s=state.dieRiseTools;
+ $("#dieRiseMahjongResult").textContent=questHelperResult();
+ $("#dieRiseFloorResult").textContent=questFloorResult();
+ $("[data-dr-ring]").forEach(b=>{const active=s.floor.includes(Number(b.dataset.drRing));b.disabled=active;b.setAttribute("aria-pressed",String(active));});
+ if(state.side==="richtofen")$("#dieRiseStationResult").textContent=s.stations.filter(Boolean).length+"/4 stations confirmed manually";
+}
+function renderDieRiseTools(next){
+ const s=state.dieRiseTools,t=D.questTools;
+ const group=(key,labels)=>labels.map((label,i)=>'<label class="dr-tile"><span>'+esc(label)+'</span><select class="assign" data-dr-tile="'+key+":"+i+'"><option value="">Unknown</option>'+t.colors.map(c=>'<option value="'+c+'"'+(s[key][i]===c?" selected":"")+'>'+c+'</option>').join("")+'</select></label>').join("");
+ const station=state.side==="richtofen"?'<details class="quest-prep dr-helper"'+(next===5?" open":"")+'><summary>RICHTOFEN · SACRIFICE TRACKER</summary><div class="quest-prep-content"><p>Check each station only after Samuel hears its confirmation.</p>'+t.stations.map((label,i)=>'<label class="dr-station"><input type="checkbox" data-dr-station="'+i+'"'+(s.stations[i]?" checked":"")+'> '+esc(label)+'</label>').join("")+'<p id="dieRiseStationResult" role="status">'+s.stations.filter(Boolean).length+'/4 stations confirmed manually</p><button class="button ghost" type="button" data-dr-reset="stations">Clear stations</button></div></details>':'<details class="quest-prep dr-helper"'+(next===7||next===8?" open":"")+'><summary>MAXIS · LION LAUNCHER PAIRS</summary><div class="quest-prep-content"><p>Each row shows an opposing pair, not a map or travel route. Face each device toward the other.</p><div class="dr-pair"><span>Escalator bottom</span><b aria-label="face each other">↔</b><span>Roof elevator pair</span></div><div class="dr-pair"><span>Spawn lobby</span><b aria-label="face each other">↔</b><span>Roof lone lift / Box</span></div><p>One orb per pair. Both devices must lock before placement.</p></div></details>';
+ return '<details class="quest-prep dr-helper"'+(next===2?" open":"")+'><summary>FLOOR SYMBOL ORDER · TRACKER</summary><div class="quest-prep-content"><p>Record only a ring that stays lit after stepping off. If a wrong step clears the lights, replay the saved correct prefix; do not add the wrong ring.</p><div class="dr-rings">'+t.floorRings.map((label,i)=>'<button type="button" class="button ghost" data-dr-ring="'+i+'" aria-pressed="'+s.floor.includes(i)+'"'+(s.floor.includes(i)?" disabled":"")+'>'+esc(label)+'</button>').join("")+'</div><p id="dieRiseFloorResult" role="status">'+esc(questFloorResult())+'</p><div class="actions"><button class="button ghost" type="button" data-dr-reset="undo">Undo last</button><button class="button ghost" type="button" data-dr-reset="floor">Clear order</button></div></div></details>'+station+
+ '<details class="quest-prep dr-helper"'+(next>=D.quests[state.side].length-2?" open":"")+'><summary>MAHJONG · TOWER ORDER SOLVER</summary><div class="quest-prep-content"><p>Enter the actual color of each tile. North is fixed at the tower; find the other seven using the eleven mapped candidate sites.</p><div class="dr-mahjong"><div><strong>Direction tiles</strong>'+group("winds",t.winds)+'</div><div><strong>Number tiles</strong>'+group("numbers",t.numbers)+'</div></div><p class="quest-proof" id="dieRiseMahjongResult" role="status">'+esc(questHelperResult())+'</p><p>Facing inward from North: East left, West right, South opposite. Only punch glowing posts after the charge is confirmed.</p><button type="button" class="button ghost" data-dr-reset="mahjong">Clear tile colors</button></div></details>';
+}
 function questHowTo(step){
  return '<div class="quest-how"><strong class="quest-how-heading">DO THIS IN-GAME</strong><ol>'+
   (step.actions||[]).map(action=>'<li>'+esc(action)+'</li>').join('')+'</ol></div>'+
@@ -516,7 +543,8 @@ function renderQuest(){
    '<h3>Verify the Easter egg in-game</h3>'+
    '<p>Your manual checklist is complete. Confirm the matching in-game dialogue and completion state; this app cannot verify or grant an achievement.</p></section>';
  }
- html+='<div class="quest-list-heading"><strong>ALL '+steps.length+' OBJECTIVES</strong><span>Completed steps stay collapsed</span></div>';
+ if(dieRise&&D.questTools)html+=renderDieRiseTools(next);
+  html+='<div class="quest-list-heading"><strong>ALL '+steps.length+' OBJECTIVES</strong><span>Completed steps stay collapsed</span></div>';
  steps.forEach((step,i)=>{
   const key=state.side+":"+i,done=!!state.done[key],isNext=i===next,assigned=state.assign[key]??"";
   const who=assigned!==""?state.crew[Number(assigned)]:"";
@@ -695,6 +723,8 @@ if(b.dataset.findOnMap){
 if(b.dataset.toggleItem){state.found[b.dataset.toggleItem]=!state.found[b.dataset.toggleItem];save();if($("#modal").open)$("#modal").close();renderMap();renderZones();renderAtlas();return;}
 if(b.dataset.openZone){if($("#modal").open)$("#modal").close();selectZone(b.dataset.openZone);return;}
 if(b.dataset.searchZone){state.atlasFilter="all";$("#atlasSearch").value=zone(b.dataset.searchZone).name;go("atlas");return;}
+if(dieRise&&D.questTools&&b.dataset.drRing!==undefined){const i=Number(b.dataset.drRing);if(Number.isInteger(i)&&i>=0&&i<4&&!state.dieRiseTools.floor.includes(i)){state.dieRiseTools.floor.push(i);save();updateDieRiseTools();}return;}
+if(dieRise&&D.questTools&&b.dataset.drReset){const s=state.dieRiseTools;switch(b.dataset.drReset){case "undo":s.floor.pop();break;case "floor":s.floor=[];break;case "stations":s.stations=[false,false,false,false];$("[data-dr-station]").forEach(el=>el.checked=false);break;case "mahjong":s.winds=["","","",""];s.numbers=["","","",""];$("[data-dr-tile]").forEach(el=>el.value="");break;default:return;}save();updateDieRiseTools();return;}
 if(b.dataset.side){state.side=b.dataset.side;save();renderQuest();return;}
 if(b.dataset.questDone!==undefined){const k=state.side+":"+b.dataset.questDone;state.done[k]=!state.done[k];save();renderQuest();return;}
 if(b.dataset.questZone){state.craftFocus=null;state.mapKind="all";state.selected="zone:"+b.dataset.questZone;go("map");return;}
@@ -706,8 +736,8 @@ if(b.dataset.room){const label=$("#roomNotice");if(label)label.textContent=b.dat
 if(b.dataset.group){if(!isAccidentalMapClick(e))context("group:"+b.dataset.group);return;}
 if(b.dataset.item){if(!isAccidentalMapClick(e))context(b.dataset.item);return;}
 if(b.dataset.zone){if(!isAccidentalMapClick(e))context("zone:"+b.dataset.zone);return;}
-if(b.id==="resetSession"){modal("Reset this match?",'<p>This will clear quest checks, collected parts, marked doors/items and assignments on this phone. Your player names will remain.</p><div class="actions"><button class="button danger" id="confirmReset">Yes, reset progress</button><button class="button ghost" id="cancelReset">Cancel</button></div>');return;}
-if(b.id==="confirmReset"){state.done={};state.parts={};state.found={};state.assign={};state.selected=null;save();$("#modal").close();renderCrew();renderCraftPanel();return;}
+if(b.id==="resetSession"){modal("Reset this match?",'<p>This will clear quest checks, collected parts, marked doors/items, puzzle observations and assignments on this phone. Your player names will remain.</p><div class="actions"><button class="button danger" id="confirmReset">Yes, reset progress</button><button class="button ghost" id="cancelReset">Cancel</button></div>');return;}
+if(b.id==="confirmReset"){state.done={};state.parts={};state.found={};state.assign={};state.selected=null;if(dieRise)state.dieRiseTools=newQuestTools();save();$("#modal").close();renderCrew();renderCraftPanel();return;}
 if(b.id==="cancelReset"||b.id==="closeModal"){$("#modal").close();return;}
 if(b.id==="helpBtn"){help();return;}
 if(b.id==="globalFind"){state.atlasFilter="all";$("#atlasSearch").value="";go("atlas");$("#atlasSearch").focus?.();return;}
@@ -727,7 +757,7 @@ document.addEventListener("keydown",e=>{
  if(!$("#mapContext").hidden){closeMapContext();return;}
  if($("#interactiveMap").classList.contains("map-expanded"))setMapExpanded(false);
 });
-document.addEventListener("change",e=>{if(e.target.dataset.assignment!==undefined){const stepNumber=e.target.dataset.assignment;state.assign[state.side+":"+stepNumber]=e.target.value;save();renderQuestCrewSummary();const step=e.target.closest?.(".quest-step");const status=step?.querySelector?.(".step-count");if(status)status.textContent=e.target.value!==""?"Assigned: "+state.crew[Number(e.target.value)]:"No player assigned";}
+document.addEventListener("change",e=>{if(dieRise&&D.questTools&&e.target.dataset.drTile){const [key,raw]=e.target.dataset.drTile.split(":");const i=Number(raw),v=e.target.value;if(["winds","numbers"].includes(key)&&Number.isInteger(i)&&i>=0&&i<4&&(v===""||D.questTools.colors.includes(v))){state.dieRiseTools[key][i]=v;save();updateDieRiseTools();}return;}if(dieRise&&D.questTools&&e.target.dataset.drStation!==undefined){const i=Number(e.target.dataset.drStation);if(Number.isInteger(i)&&i>=0&&i<4){state.dieRiseTools.stations[i]=e.target.checked;save();updateDieRiseTools();}return;}if(e.target.dataset.assignment!==undefined){const stepNumber=e.target.dataset.assignment;state.assign[state.side+":"+stepNumber]=e.target.value;save();renderQuestCrewSummary();const step=e.target.closest?.(".quest-step");const status=step?.querySelector?.(".step-count");if(status)status.textContent=e.target.value!==""?"Assigned: "+state.crew[Number(e.target.value)]:"No player assigned";}
 if(e.target.id==="zoneSelect"){state.zone=e.target.value;state.floor=0;save();renderZones();}});
 document.addEventListener("input",e=>{if(e.target.id==="atlasSearch")renderAtlas();if(e.target.dataset.crew!==undefined){state.crew[Number(e.target.dataset.crew)]=e.target.value||"Player "+(Number(e.target.dataset.crew)+1);save();if(state.view==="quest")renderQuest();}});
 $("#worldMap").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-zone],[data-item],[data-group],[data-map-more]")){e.preventDefault();e.target.dispatchEvent(new MouseEvent("click",{bubbles:true}));}});

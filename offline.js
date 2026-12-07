@@ -21,7 +21,7 @@
   const worker = navigator.serviceWorker;
   async function checkCache() {
    // The prior worker may still control the page while the new cache fills.
-   ready = Boolean(await caches.match("./app.js?v=17"));
+   ready = Boolean(await caches.match("./app.js?v=18"));
    updateStatus();
   }
   function showFailure() {
